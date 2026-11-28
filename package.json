@@ -12,6 +12,7 @@
     "examples/ai-agent"
   ],
   "scripts": {
+    "build": "npm run build --workspaces --if-present",
     "chain": "npm --workspace=contracts run chain",
     "deploy:local": "npm --workspace=contracts run deploy:local",
     "deploy:fuji": "npm --workspace=contracts run deploy:fuji",

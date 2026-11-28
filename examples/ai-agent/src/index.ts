@@ -195,7 +195,7 @@ async function main(): Promise<void> {
       )
     ).wait();
 
-    const { createApp } = await import("../../backend/src/index");
+    const { createApp } = await import("../../../backend/src/index");
     const backend = createApp({
       port: 0,
       rpcUrl,

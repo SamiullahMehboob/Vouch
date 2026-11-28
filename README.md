@@ -25,3 +25,4 @@ Delegation Ledger allows grantors to cryptographically delegate authority to a d
 3. Build shared libs: \`npm --workspace=@dl/shared run build && npm --workspace=@dl/sdk run build\`
 4. Run backend: \`npm --workspace=@dl/backend run dev\`
 5. Run frontend: \`npm --workspace=@dl/frontend run dev\`
+# Vouch

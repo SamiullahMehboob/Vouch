@@ -196,7 +196,6 @@ test("Full parcel scenario in Demo Mode: Sara creates -> Ali QR -> Clerk verifie
   const delegationId = idMatch![1];
 
   // 3. Switch to Ali & see delegation QR on /delegate
-  await page.getByTestId("persona-select").selectOption("ali");
   await page.goto(`${frontendUrl}/delegate`);
   await expect(page.getByTestId(`delegate-card-${delegationId}`)).toBeVisible({
     timeout: 15_000,
@@ -216,7 +215,6 @@ test("Full parcel scenario in Demo Mode: Sara creates -> Ali QR -> Clerk verifie
 
   const aliTab1 = await page.context().newPage();
   await aliTab1.goto(`${frontendUrl}/delegate`);
-  await aliTab1.getByTestId("persona-select").selectOption("ali");
   await aliTab1.getByTestId("delegate-challenge-input").fill(challengeId);
   await aliTab1.getByTestId("delegate-challenge-load").click();
   await aliTab1.getByTestId("delegate-sign-challenge-btn").click();
@@ -241,7 +239,6 @@ test("Full parcel scenario in Demo Mode: Sara creates -> Ali QR -> Clerk verifie
 
   // 7. Sara revokes the delegation on /grantor
   await page.goto(`${frontendUrl}/grantor`);
-  await page.getByTestId("persona-select").selectOption("sara");
   await expect(page.getByTestId("tab-list")).toContainText("(1)", {
     timeout: 20_000,
   });
@@ -265,7 +262,6 @@ test("Full parcel scenario in Demo Mode: Sara creates -> Ali QR -> Clerk verifie
   // Ali signs in a second tab so Clerk's kiosk tab receives SSE & auto-verifies!
   const aliPage = await page.context().newPage();
   await aliPage.goto(`${frontendUrl}/delegate`);
-  await aliPage.getByTestId("persona-select").selectOption("ali");
   await aliPage.getByTestId("delegate-challenge-input").fill(ch2Id);
   await aliPage.getByTestId("delegate-challenge-load").click();
   await aliPage.getByTestId("delegate-sign-challenge-btn").click();

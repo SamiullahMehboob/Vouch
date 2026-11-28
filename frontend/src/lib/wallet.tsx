@@ -253,7 +253,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     async function listenSse() {
       try {
         const res = await fetch(`${API_BASE_URL}/api/events`, {
-          token: jwt,
+          headers: { Authorization: `Bearer ${jwt}` },
           signal: ctrl.signal,
         });
         if (!res.body) return;

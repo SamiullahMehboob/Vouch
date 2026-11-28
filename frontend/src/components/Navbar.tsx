@@ -10,7 +10,6 @@ import {
   Moon,
   ShieldCheck,
   Sun,
-  UserCheck,
   Wallet as WalletIcon,
   X,
   AlertTriangle,
@@ -18,7 +17,7 @@ import {
 import { shortAddr } from "../lib/config";
 import { useI18n } from "../lib/i18n-context";
 import { useTheme } from "../lib/theme";
-import { PersonaId, useWallet } from "../lib/wallet";
+import { useWallet } from "../lib/wallet";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -29,13 +28,9 @@ export function Navbar() {
     address,
     wrongNetwork,
     jwt,
-    personas,
-    activePersonaId,
     toasts,
     dismissToast,
-    
-    switchPersona,
-    
+        
     connectMetaMask,
     switchOrAddTargetNetwork,
     signInWithWallet,
@@ -66,17 +61,7 @@ export function Navbar() {
 
   return (
     <>
-      {mode === "demo" && (
-        <div
-          className="border-b border-amber-300 bg-amber-50 px-4 py-1.5 text-center text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
-          data-testid="demo-mode-banner"
-        >
-          <span>{t.demoBanner}</span>
-          {address && (
-            <span className="ms-2 font-mono opacity-80">({shortAddr(address)})</span>
-          )}
-        </div>
-      )}
+      
 
       {backendError && (
         <div className="border-b border-rose-300 bg-rose-50 px-4 py-1.5 text-center text-xs font-medium text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
@@ -220,65 +205,30 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Demo Persona Switcher or Connect */}
-            {mode === "demo" ? (
-              <div className="flex items-center gap-1.5">
-                <select
-                  aria-label="Select demo persona"
-                  data-testid="persona-select"
-                  value={activePersonaId}
-                  onChange={(e) => void switchPersona(e.target.value as PersonaId)}
-                  className="min-h-[38px] rounded-xl border border-teal-600/40 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-950 focus:outline-none dark:bg-teal-950/60 dark:text-teal-100"
-                >
-                  {personas.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.roleLabel})
-                    </option>
-                  ))}
-                </select>
+            
+            <div className="flex items-center gap-1.5">
+              {mode === "metamask" && address ? (
                 <button
                   type="button"
-                  onClick={disableDemoMode}
-                  title="Exit Demo Mode"
-                  className="hidden min-h-[38px] rounded-xl border border-borderc px-2.5 text-xs text-muted hover:text-ink sm:inline-flex sm:items-center"
+                  onClick={() => void signInWithWallet()}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-borderc bg-elevated px-3 py-1.5 font-mono text-xs font-semibold text-ink"
                 >
-                  Exit
+                  {shortAddr(address)}
+                  {jwt && (
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  )}
                 </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
+              ) : (
                 <button
                   type="button"
-                  onClick={() => void enableDemoMode("sara")}
-                  data-testid="enable-demo-btn"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-800"
+                  onClick={() => void handleMetaMask()}
+                  className="hidden min-h-[38px] items-center gap-1.5 rounded-xl border border-borderc bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-teal-600 sm:inline-flex"
                 >
-                  <UserCheck className="h-3.5 w-3.5" />
-                  {t.demoMode}
+                  <WalletIcon className="h-3.5 w-3.5" />
+                  {t.connectMetaMask}
                 </button>
-                {mode === "metamask" && address ? (
-                  <button
-                    type="button"
-                    onClick={() => void signInWithWallet()}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-borderc bg-elevated px-3 py-1.5 font-mono text-xs font-semibold text-ink"
-                  >
-                    {shortAddr(address)}
-                    {jwt && (
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    )}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void handleMetaMask()}
-                    className="hidden min-h-[38px] items-center gap-1.5 rounded-xl border border-borderc bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-teal-600 sm:inline-flex"
-                  >
-                    <WalletIcon className="h-3.5 w-3.5" />
-                    {t.connectMetaMask}
-                  </button>
-                )}
-              </div>
-            )}
+              )}
+            </div>
 
             <button
               type="button"

@@ -136,7 +136,6 @@ export default function AdminPage() {
           displayName: idName.trim(),
           verifiedBy: idVerifier.trim(),
           level: idLevel,
-          isDemoPersona: true,
         },
       });
       setMsg(`Attested identity badge for ${idName.trim()}`);

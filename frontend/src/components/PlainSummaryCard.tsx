@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { Volume2, Square } from "lucide-react";
+import React from "react";
+import { Volume2, Square, Pause, Play, AlertCircle } from "lucide-react";
 import { summarizeDelegation, SummaryInput } from "@dl/shared";
 import { Lang, UI_TEXT } from "../lib/i18n";
+import { useSpeech } from "../lib/speech";
 
 export function PlainSummaryCard({
   input,
@@ -14,27 +15,19 @@ export function PlainSummaryCard({
   lang?: Lang;
   title?: string;
 }) {
-  const [speaking, setSpeaking] = useState(false);
   const summary = summarizeDelegation(input, lang);
   const t = UI_TEXT[lang];
+  
+  const { state, errorMsg, speak, pause, resume, stop } = useSpeech();
 
   const handleSpeak = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      return;
+    if (state === "playing") {
+      pause();
+    } else if (state === "paused") {
+      resume();
+    } else {
+      speak(summary, lang);
     }
-    const synth = window.speechSynthesis;
-    if (speaking) {
-      synth.cancel();
-      setSpeaking(false);
-      return;
-    }
-    synth.cancel();
-    const utter = new SpeechSynthesisUtterance(summary);
-    utter.lang = lang === "ur" ? "ur-PK" : "en-US";
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    synth.speak(utter);
   };
 
   return (
@@ -50,24 +43,48 @@ export function PlainSummaryCard({
               ? "دستخط سے پہلے سادہ خلاصہ"
               : "Plain-Language Summary (Before Signing)")}
         </span>
-        <button
-          type="button"
-          onClick={handleSpeak}
-          aria-label={speaking ? t.stopReading : t.readToMe}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-teal-300 bg-white px-3 py-1 text-xs font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 dark:border-teal-700 dark:bg-slate-900 dark:text-teal-200 dark:hover:bg-teal-900/50"
-        >
-          {speaking ? (
-            <>
-              <Square className="h-3.5 w-3.5" />
-              {t.stopReading}
-            </>
-          ) : (
-            <>
-              <Volume2 className="h-3.5 w-3.5" />
-              {t.readToMe}
-            </>
+        <div className="flex items-center gap-2">
+          {state === "error" && errorMsg && (
+            <span className="text-xs text-rose-600 flex items-center gap-1">
+              <AlertCircle className="h-3 w-3" />
+              {errorMsg}
+            </span>
           )}
-        </button>
+          {state !== "idle" && state !== "error" && (
+            <button
+              type="button"
+              onClick={stop}
+              aria-label={t.stopReading}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-semibold text-rose-900 shadow-sm transition hover:bg-rose-100 dark:border-rose-700 dark:bg-slate-900 dark:text-rose-200 dark:hover:bg-rose-900/50"
+            >
+              <Square className="h-3.5 w-3.5" />
+              Stop
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleSpeak}
+            aria-label={state === "playing" ? "Pause" : t.readToMe}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-teal-300 bg-white px-3 py-1 text-xs font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 dark:border-teal-700 dark:bg-slate-900 dark:text-teal-200 dark:hover:bg-teal-900/50"
+          >
+            {state === "playing" ? (
+              <>
+                <Pause className="h-3.5 w-3.5" />
+                Pause
+              </>
+            ) : state === "paused" ? (
+              <>
+                <Play className="h-3.5 w-3.5" />
+                Resume
+              </>
+            ) : (
+              <>
+                <Volume2 className="h-3.5 w-3.5" />
+                {t.readToMe}
+              </>
+            )}
+          </button>
+        </div>
       </div>
       <p
         className="mt-2.5 text-base font-medium leading-relaxed text-ink"

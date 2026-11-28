@@ -33,9 +33,9 @@ export function Navbar() {
     activePersonaId,
     toasts,
     dismissToast,
-    enableDemoMode,
+    
     switchPersona,
-    disableDemoMode,
+    
     connectMetaMask,
     switchOrAddTargetNetwork,
     signInWithWallet,

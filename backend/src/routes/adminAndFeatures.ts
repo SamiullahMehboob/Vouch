@@ -19,7 +19,11 @@ const identitySchema = z.object({
   displayName: z.string().min(1).max(120),
   verifiedBy: z.string().min(1).max(120),
   level: z.string().min(1).max(40),
-  isDemoPersona: z.boolean().optional(),
+});
+
+const verifiedOrgSchema = z.object({
+  address: z.string().refine(isAddress, "Invalid EVM address"),
+  verified: z.boolean(),
 });
 
 const oracleTriggerSchema = z.object({
@@ -87,20 +91,18 @@ export function createFeaturesRouter(
       const address = getAddress(parsed.data.address);
       const now = Math.floor(Date.now() / 1000);
       db.prepare(
-        `INSERT INTO identities (address, display_name, verified_by, level, is_demo_persona, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?)
+        `INSERT INTO identities (address, display_name, verified_by, level, updated_at)
+         VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(address) DO UPDATE SET
            display_name = excluded.display_name,
            verified_by = excluded.verified_by,
            level = excluded.level,
-           is_demo_persona = excluded.is_demo_persona,
            updated_at = excluded.updated_at`
       ).run(
         address,
         parsed.data.displayName,
         parsed.data.verifiedBy,
         parsed.data.level,
-        parsed.data.isDemoPersona ? 1 : 0,
         now
       );
 
@@ -109,7 +111,6 @@ export function createFeaturesRouter(
         displayName: parsed.data.displayName,
         verifiedBy: parsed.data.verifiedBy,
         level: parsed.data.level,
-        isDemoPersona: Boolean(parsed.data.isDemoPersona),
         verified: true,
         updatedAt: now,
       });
@@ -126,7 +127,6 @@ export function createFeaturesRouter(
       display_name: string;
       verified_by: string;
       level: string;
-      is_demo_persona: number;
       updated_at: number;
     }[];
 
@@ -136,7 +136,6 @@ export function createFeaturesRouter(
         displayName: r.display_name,
         verifiedBy: r.verified_by,
         level: r.level,
-        isDemoPersona: Boolean(r.is_demo_persona),
         verified: true,
         updatedAt: r.updated_at,
       })),
@@ -157,7 +156,6 @@ export function createFeaturesRouter(
             display_name: string;
             verified_by: string;
             level: string;
-            is_demo_persona: number;
             updated_at: number;
           }
         | undefined;
@@ -168,7 +166,6 @@ export function createFeaturesRouter(
           displayName: null,
           verifiedBy: null,
           level: "NONE",
-          isDemoPersona: false,
           verified: false,
         });
       }
@@ -178,10 +175,88 @@ export function createFeaturesRouter(
         displayName: row.display_name,
         verifiedBy: row.verified_by,
         level: row.level,
-        isDemoPersona: Boolean(row.is_demo_persona),
         verified: true,
         updatedAt: row.updated_at,
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Scopes & Verified Organizations
+  // -------------------------------------------------------------------------
+
+  router.get("/scopes", (_req, res) => {
+    const rows = db
+      .prepare(
+        `SELECT s.*, COALESCE(v.verified, 0) AS verified_org
+         FROM scopes_cache s
+         LEFT JOIN verified_orgs v ON LOWER(v.address) = LOWER(s.owner)
+         ORDER BY s.active DESC, s.name ASC`
+      )
+      .all() as {
+      scope_id: string;
+      owner: string;
+      name: string;
+      requires_limit: number;
+      one_time_use: number;
+      allow_sub_delegation: number;
+      active: number;
+      verified_org: number;
+    }[];
+
+    res.json({
+      scopes: rows.map((s) => ({
+        id: s.scope_id,
+        owner: s.owner,
+        verifiedOrg: Boolean(s.verified_org),
+        name: s.name,
+        requiresLimit: Boolean(s.requires_limit),
+        oneTimeUse: Boolean(s.one_time_use),
+        allowSubDelegation: Boolean(s.allow_sub_delegation),
+        active: Boolean(s.active),
+      })),
+    });
+  });
+
+  router.get("/verified-orgs", (_req, res) => {
+    const rows = db
+      .prepare("SELECT * FROM verified_orgs WHERE verified = 1 ORDER BY updated_at DESC")
+      .all() as { address: string; verified: number; updated_at: number }[];
+    res.json({
+      orgs: rows.map((r) => ({
+        address: r.address,
+        verified: Boolean(r.verified),
+        updatedAt: r.updated_at,
+      })),
+    });
+  });
+
+  router.post("/admin/verified-org", auth.requireAdmin, async (req, res, next) => {
+    try {
+      const parsed = verifiedOrgSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(400, "VALIDATION_ERROR", parsed.error.issues[0].message);
+      }
+      const address = getAddress(parsed.data.address);
+      const now = Math.floor(Date.now() / 1000);
+      let txHash: string | null = null;
+      if (chain.relayerContract) {
+        try {
+          const tx = await chain.relayerContract.setVerifiedOrg(address, parsed.data.verified);
+          const receipt = await tx.wait(1);
+          txHash = receipt.hash;
+        } catch {
+          // If relayer is not DEFAULT_ADMIN_ROLE on-chain, caller submits via wallet; cache still updates
+        }
+      }
+      db.prepare(
+        `INSERT INTO verified_orgs (address, verified, updated_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(address) DO UPDATE SET verified = excluded.verified, updated_at = excluded.updated_at`
+      ).run(address, parsed.data.verified ? 1 : 0, now);
+      res.json({ address, verified: parsed.data.verified, txHash, updatedAt: now });
     } catch (err) {
       next(err);
     }

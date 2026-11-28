@@ -188,8 +188,6 @@ async function main(): Promise<void> {
         encryptionKey: crypto.randomBytes(32).toString("hex"),
         jwtSecret: crypto.randomBytes(32).toString("hex"),
         dbPath: ":memory:",
-        demoFunding: true,
-        demoFundAmount: "0.05",
         pollIntervalMs: 400,
       });
       await appInstance.indexer.syncOnce();
@@ -433,7 +431,8 @@ async function main(): Promise<void> {
 
     // ── Phase 5: Challenge -> Respond -> Verify -> Use ──────────────────────
     console.log("\nPhase 5 — Challenge / Respond / Verify / Use");
-    const refHash = keccak256(toUtf8Bytes("TRACK-PK-1001"));
+    const { refHash: computeRefHash } = require("@dl/shared");
+    const refHash = computeRefHash("TRACK-PK-1001");
     const { status: chs, body: chb } = await api<{
       challengeId: string;
       typedData: {

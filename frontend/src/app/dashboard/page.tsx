@@ -1,0 +1,104 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useWallet } from "../../lib/wallet";
+import { apiFetch } from "../../lib/api";
+import { Button, Card, Badge, Skeleton } from "../../components/ui";
+
+interface Delegation {
+  id: number;
+  delegator: string;
+  delegate: string;
+  status: string;
+}
+
+export default function Dashboard() {
+  const { address, jwt } = useWallet();
+  const [delegations, setDelegations] = useState<Delegation[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!jwt) return;
+    apiFetch<Delegation[]>("/api/delegations", { token: jwt })
+      .then(res => setDelegations(res))
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, [jwt]);
+
+  if (!jwt) {
+    return <div className="p-8 text-center">Please connect and sign in first.</div>;
+  }
+
+  const granted = delegations.filter(d => d.delegator.toLowerCase() === address?.toLowerCase());
+  const received = delegations.filter(d => d.delegate.toLowerCase() === address?.toLowerCase());
+  const pending = delegations.filter(d => d.status === "pending");
+
+  return (
+    <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-serif font-bold">Dashboard</h1>
+        <Link href="/delegations/new">
+          <Button>+ New Delegation</Button>
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-3 gap-6">
+        <Card className="flex flex-col items-center justify-center p-8">
+          <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Granted</h3>
+          {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-blue-600">{granted.length}</div>}
+        </Card>
+        <Card className="flex flex-col items-center justify-center p-8">
+          <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Received</h3>
+          {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-green-600">{received.length}</div>}
+        </Card>
+        <Card className="flex flex-col items-center justify-center p-8">
+          <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Pending</h3>
+          {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-amber-600">{pending.length}</div>}
+        </Card>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-8">
+        <Card>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-bold">Recent Activity</h2>
+            <Link href="/delegations" className="text-sm text-blue-600 hover:underline">View All</Link>
+          </div>
+          {loading ? (
+            <div className="space-y-4"><Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" /></div>
+          ) : delegations.length === 0 ? (
+            <p className="text-muted text-center py-8">No recent activity.</p>
+          ) : (
+            <ul className="space-y-4">
+              {delegations.slice(0, 5).map(d => (
+                <li key={d.id} className="flex justify-between items-center p-4 bg-elevated rounded-lg">
+                  <div>
+                    <span className="font-mono text-sm block">#{d.id}</span>
+                    <span className="text-sm text-muted">
+                      {d.delegator.toLowerCase() === address?.toLowerCase() ? `To: ${d.delegate.slice(0,6)}...` : `From: ${d.delegator.slice(0,6)}...`}
+                    </span>
+                  </div>
+                  <Badge variant={d.status === "active" ? "success" : d.status === "revoked" ? "danger" : "warning"}>{d.status}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        
+        <Card className="bg-blue-50/50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800">
+          <h2 className="text-xl font-bold mb-4">Quick Actions</h2>
+          <div className="space-y-3">
+            <Link href="/delegations/new">
+              <Button variant="secondary" className="w-full justify-start">📝 Draft a new delegation</Button>
+            </Link>
+            <Link href="/templates">
+              <Button variant="secondary" className="w-full justify-start">📚 Browse templates</Button>
+            </Link>
+            <Link href="/verify">
+              <Button variant="secondary" className="w-full justify-start">🔍 Verify a delegation</Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}

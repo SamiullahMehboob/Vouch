@@ -9,7 +9,7 @@
     "backend",
     "frontend",
     "sdk",
-    "agent-demo"
+    "examples/ai-agent"
   ],
   "scripts": {
     "chain": "npm --workspace=contracts run chain",
@@ -30,8 +30,6 @@
     "build:sdk": "npm --workspace=@dl/sdk run build",
     "test:sdk": "npm --workspace=@dl/sdk test",
     "agent:demo": "npm --workspace=@dl/agent-demo run start",
-    "seed:demo": "tsx scripts/seed-demo.ts",
-    "demo:local": "tsx scripts/demo-local.ts",
     "demo:fuji": "tsx scripts/demo-fuji.ts",
     "secret-scan": "tsx scripts/secret-scan.ts"
   },

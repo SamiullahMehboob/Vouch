@@ -127,11 +127,6 @@
   },
   {
     "inputs": [],
-    "name": "EmptyScopeName",
-    "type": "error"
-  },
-  {
-    "inputs": [],
     "name": "EnforcedPause",
     "type": "error"
   },
@@ -158,6 +153,11 @@
   {
     "inputs": [],
     "name": "InvalidPeriodConfig",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "InvalidScopeName",
     "type": "error"
   },
   {
@@ -212,6 +212,11 @@
   },
   {
     "inputs": [],
+    "name": "NotScopeOwnerOrAdmin",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "NotTriggerOracle",
     "type": "error"
   },
@@ -262,6 +267,11 @@
       }
     ],
     "name": "ScopeNotFound",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ScopeRegistrationCapReached",
     "type": "error"
   },
   {
@@ -612,6 +622,12 @@
         "type": "bytes32"
       },
       {
+        "indexed": true,
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      },
+      {
         "indexed": false,
         "internalType": "string",
         "name": "name",
@@ -719,6 +735,25 @@
     "inputs": [
       {
         "indexed": true,
+        "internalType": "address",
+        "name": "org",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "verified",
+        "type": "bool"
+      }
+    ],
+    "name": "VerifiedOrgChanged",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
         "internalType": "uint256",
         "name": "id",
         "type": "uint256"
@@ -781,6 +816,19 @@
   {
     "inputs": [],
     "name": "MAX_CHAIN_DEPTH",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "MAX_SCOPES_PER_OWNER",
     "outputs": [
       {
         "internalType": "uint256",
@@ -872,6 +920,30 @@
     "name": "attestWitness",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      },
+      {
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      }
+    ],
+    "name": "computeScopeId",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "pure",
     "type": "function"
   },
   {
@@ -1565,6 +1637,11 @@
       {
         "components": [
           {
+            "internalType": "address",
+            "name": "owner",
+            "type": "address"
+          },
+          {
             "internalType": "string",
             "name": "name",
             "type": "string"
@@ -1988,6 +2065,25 @@
     "inputs": [
       {
         "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "scopeCountByOwner",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
         "name": "guardian",
         "type": "address"
       }
@@ -2031,6 +2127,24 @@
   {
     "inputs": [
       {
+        "internalType": "address",
+        "name": "org",
+        "type": "address"
+      },
+      {
+        "internalType": "bool",
+        "name": "verified",
+        "type": "bool"
+      }
+    ],
+    "name": "setVerifiedOrg",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "bytes4",
         "name": "interfaceId",
         "type": "bytes4"
@@ -2052,6 +2166,25 @@
     "name": "unpause",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "verifiedOrg",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {

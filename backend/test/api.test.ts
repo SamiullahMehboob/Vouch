@@ -15,7 +15,7 @@ import {
   Contract,
   InterfaceAbi,
 } from "ethers";
-import { buildAllowlistTree } from "@dl/shared";
+import { buildAllowlistTree, refHash as canonicalRefHash } from "@dl/shared";
 import abi from "../../shared/abi/DelegationRegistry.json";
 import { canonicalJson } from "../src/utils/crypto";
 import { createApp, AppInstance } from "../src/index";
@@ -52,8 +52,7 @@ beforeAll(async () => {
     encryptionKey: TEST_ENC_KEY,
     jwtSecret: "test-jwt-secret-32-bytes-padded!!",
     dbPath: ":memory:",
-    demoFunding: true,
-    demoFundAmount: "0.05",
+    adminAddresses: [RELAYER.address.toLowerCase()],
     pollIntervalMs: 400,
     dailyRelayCap: 200,
   });
@@ -502,7 +501,7 @@ describe("Challenge-Response Security & Reason Codes", () => {
       },
     });
 
-    const refHash = keccak256(toUtf8Bytes("PKG-900"));
+    const refHash = canonicalRefHash("PKG-900");
     const { challengeId } = await createAndSignChallenge({
       delegationId,
       delegate,
@@ -630,8 +629,8 @@ describe("Challenge-Response Security & Reason Codes", () => {
       periodLimit: 150,
       allowlistRefs: ["INV-1", "INV-2"],
     });
-    const validRefHash = keccak256(toUtf8Bytes("INV-1"));
-    const badRefHash = keccak256(toUtf8Bytes("INV-999"));
+    const validRefHash = canonicalRefHash("INV-1");
+    const badRefHash = canonicalRefHash("INV-999");
 
     // Over per-use limit (200 > 100)
     const { challengeId: overCh } = await createAndSignChallenge({
@@ -945,38 +944,186 @@ describe("Privacy, Guardian View, Anomalies, Notifications, Offline & Export", (
   });
 });
 
-describe("Demo Funding & Read-Only Mode", () => {
-  it("enforces demo persona allowlist on /api/demo/fund", async () => {
-    const unknown = Wallet.createRandom();
-    await request(app)
-      .post("/api/demo/fund")
-      .send({ address: unknown.address })
-      .expect(403);
+describe("Templates API & Moderation", () => {
+  const validConfig = {
+    limitPerUse: "100",
+    totalLimit: "500",
+    maxUses: 5,
+    periodSeconds: 86400,
+    periodLimit: "200",
+    validitySeconds: 86400,
+    allowedDaysMask: 0,
+    startMinute: 0,
+    endMinute: 0,
+    utcOffsetMinutes: 0,
+    canSubDelegate: false,
+    requiresCoSigner: false,
+    requiresTriggerOracle: false,
+    allowlistExample: ["REF-1001"],
+    referenceLabel: "Invoice Number",
+  };
 
-    const adminToken = await loginAs(
-      new Wallet(DEPLOYER.privateKey, getProvider())
-    );
-    const persona = Wallet.createRandom();
+  it("enforces privacy, owner permissions, zod validation, fork, and admin moderation", async () => {
+    const alice = Wallet.createRandom();
+    const bob = Wallet.createRandom();
+    const admin = new Wallet(DEPLOYER.privateKey, getProvider());
+
+    const aliceToken = await loginAs(alice);
+    const bobToken = await loginAs(bob);
+    const adminToken = await loginAs(admin);
+
+    // 1. Seeded public templates are visible without auth
+    const pubRes = await request(app).get("/api/templates").expect(200);
+    expect(pubRes.body.templates.length).toBeGreaterThanOrEqual(8);
+    const firstPublicId = pubRes.body.templates[0].id as string;
+
+    // 2. Unauthenticated creation rejected
     await request(app)
-      .post("/api/identities")
-      .set("Authorization", `Bearer ${adminToken}`)
+      .post("/api/templates")
       .send({
-        address: persona.address,
-        displayName: "Demo Courier",
-        verifiedBy: "MockIssuer",
-        level: "KYC_BASIC",
-        isDemoPersona: true,
+        titleEn: "Unauth Template",
+        descriptionEn: "Should fail without JWT",
+        category: "Logistics",
+        scopeId: COLLECT_PARCEL_ID,
+        config: validConfig,
+      })
+      .expect(401);
+
+    // 3. Invalid config rejected by zod (totalLimit < limitPerUse)
+    const badCfg = await request(app)
+      .post("/api/templates")
+      .set("Authorization", `Bearer ${aliceToken}`)
+      .send({
+        titleEn: "Invalid Config Template",
+        descriptionEn: "Total limit smaller than per-use limit",
+        category: "Finance",
+        scopeId: APPROVE_PAYMENT_ID,
+        config: { ...validConfig, limitPerUse: "500", totalLimit: "100" },
+      });
+    expect(badCfg.status).toBe(400);
+    expect(badCfg.body.error.code).toBe("VALIDATION_ERROR");
+
+    // 4. Alice creates a private template
+    const createRes = await request(app)
+      .post("/api/templates")
+      .set("Authorization", `Bearer ${aliceToken}`)
+      .send({
+        titleEn: "Office Courier Pickup",
+        titleUr: "دفتر کوریئر وصولی",
+        descriptionEn: "Private template for front desk parcel pickups",
+        category: "Logistics",
+        scopeId: COLLECT_PARCEL_ID,
+        config: validConfig,
       })
       .expect(201);
+    const tplId = createRes.body.template.id as string;
+    expect(createRes.body.template.visibility).toBe("private");
 
-    const funded = await request(app)
-      .post("/api/demo/fund")
-      .send({ address: persona.address })
+    // 5. Privacy: Bob cannot read Alice's private template, and it's not in public list
+    await request(app)
+      .get(`/api/templates/${tplId}`)
+      .set("Authorization", `Bearer ${bobToken}`)
+      .expect(403);
+    const pubList2 = await request(app).get("/api/templates").expect(200);
+    expect(
+      pubList2.body.templates.some((t: { id: string }) => t.id === tplId)
+    ).toBe(false);
+
+    // 6. Owner-only edit/delete: Bob cannot edit or delete Alice's template
+    await request(app)
+      .put(`/api/templates/${tplId}`)
+      .set("Authorization", `Bearer ${bobToken}`)
+      .send({
+        titleEn: "Hijacked",
+        descriptionEn: "Bob trying to edit Alice template",
+        category: "Logistics",
+        scopeId: COLLECT_PARCEL_ID,
+        config: validConfig,
+      })
+      .expect(403);
+    await request(app)
+      .delete(`/api/templates/${tplId}`)
+      .set("Authorization", `Bearer ${bobToken}`)
+      .expect(403);
+
+    // 7. Alice submits for public review (private -> submitted)
+    const subRes = await request(app)
+      .post(`/api/templates/${tplId}/submit`)
+      .set("Authorization", `Bearer ${aliceToken}`)
       .expect(200);
-    expect(funded.body.txHash).toMatch(/^0x/);
-  });
+    expect(subRes.body.template.visibility).toBe("submitted");
 
-  it("starts cleanly in READ-ONLY MODE when keys are empty and returns 503 on write endpoints + 403 when DEMO_FUNDING=false", async () => {
+    // Non-admin cannot view moderation queue
+    await request(app)
+      .get("/api/templates?view=submitted")
+      .set("Authorization", `Bearer ${bobToken}`)
+      .expect(403);
+
+    // Admin sees it in queue and rejects with reason
+    const queueRes = await request(app)
+      .get("/api/templates?view=submitted")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .expect(200);
+    expect(
+      queueRes.body.templates.some((t: { id: string }) => t.id === tplId)
+    ).toBe(true);
+
+    const rejRes = await request(app)
+      .post(`/api/templates/${tplId}/moderate`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ action: "reject", reason: "Please add clearer description" })
+      .expect(200);
+    expect(rejRes.body.template.visibility).toBe("rejected");
+    expect(rejRes.body.template.rejectionReason).toBe(
+      "Please add clearer description"
+    );
+
+    // Alice edits rejected template (resets to private), re-submits, admin approves -> public
+    const editRes = await request(app)
+      .put(`/api/templates/${tplId}`)
+      .set("Authorization", `Bearer ${aliceToken}`)
+      .send({
+        titleEn: "Office Courier Pickup v2",
+        descriptionEn: "Updated clear description for front desk parcel pickups",
+        category: "Logistics",
+        scopeId: COLLECT_PARCEL_ID,
+        config: validConfig,
+      })
+      .expect(200);
+    expect(editRes.body.template.visibility).toBe("private");
+
+    await request(app)
+      .post(`/api/templates/${tplId}/submit`)
+      .set("Authorization", `Bearer ${aliceToken}`)
+      .expect(200);
+
+    const appRes = await request(app)
+      .post(`/api/templates/${tplId}/moderate`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ action: "approve" })
+      .expect(200);
+    expect(appRes.body.template.visibility).toBe("public");
+
+    // 8. Bob forks a public template into his private templates and deletes it
+    const forkRes = await request(app)
+      .post(`/api/templates/${firstPublicId}/fork`)
+      .set("Authorization", `Bearer ${bobToken}`)
+      .expect(201);
+    const forkedId = forkRes.body.template.id as string;
+    expect(forkRes.body.template.visibility).toBe("private");
+    expect(forkRes.body.template.ownerAddress.toLowerCase()).toBe(
+      bob.address.toLowerCase()
+    );
+
+    await request(app)
+      .delete(`/api/templates/${forkedId}`)
+      .set("Authorization", `Bearer ${bobToken}`)
+      .expect(200);
+  });
+});
+
+describe("Read-Only Mode & Demo Removal", () => {
+  it("starts cleanly in READ-ONLY MODE when keys are empty and returns 503 on write endpoints", async () => {
     const ro = createApp({
       rpcUrl: TEST_RPC_URL,
       chainId,
@@ -988,7 +1135,6 @@ describe("Demo Funding & Read-Only Mode", () => {
       oraclePrivateKey: "",
       encryptionKey: "",
       jwtSecret: "",
-      demoFunding: false,
       dbPath: ":memory:",
     });
 
@@ -1012,11 +1158,11 @@ describe("Demo Funding & Read-Only Mode", () => {
       const useRes = await request(ro.app).post("/api/use").send({});
       expect(useRes.status).toBe(503);
 
-      const demoDisabled = await request(ro.app)
+      // /api/demo/fund has been completely removed
+      const demoRemoved = await request(ro.app)
         .post("/api/demo/fund")
         .send({ address: Wallet.createRandom().address });
-      expect(demoDisabled.status).toBe(403);
-      expect(demoDisabled.body.error.code).toBe("DEMO_FUNDING_DISABLED");
+      expect(demoRemoved.status).toBe(404);
     } finally {
       ro.db.close();
     }

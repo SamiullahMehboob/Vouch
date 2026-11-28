@@ -1,4 +1,4 @@
-import { keccak256, toUtf8Bytes, ZeroHash } from "ethers";
+import { AbiCoder, keccak256, toUtf8Bytes, ZeroHash } from "ethers";
 
 export enum ReasonCode {
   OK = 0,
@@ -86,14 +86,29 @@ export interface RecordUseResult {
   locationHint: { value: string; label: string } | null;
 }
 
-export function hashRef(reference: string): string {
-  const trimmed = reference.trim();
-  if (!trimmed) return ZeroHash;
-  if (/^0x[0-9a-fA-F]{64}$/.test(trimmed)) return trimmed;
-  return keccak256(toUtf8Bytes(trimmed));
+export function normalizeReference(text: string): string {
+  return text.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-export function scopeIdFromName(scopeName: string): string {
+export function refHash(reference: string): string {
+  const normalized = normalizeReference(reference);
+  if (!normalized) return ZeroHash;
+  if (/^0x[0-9a-fA-F]{64}$/.test(reference.trim())) return reference.trim();
+  return keccak256(toUtf8Bytes(normalized));
+}
+
+export function hashRef(reference: string): string {
+  return refHash(reference);
+}
+
+export function computeScopeId(owner: string, scopeName: string): string {
+  return keccak256(
+    AbiCoder.defaultAbiCoder().encode(["address", "string"], [owner, scopeName])
+  );
+}
+
+export function scopeIdFromName(scopeName: string, owner?: string): string {
+  if (owner) return computeScopeId(owner, scopeName);
   return keccak256(toUtf8Bytes(scopeName));
 }
 

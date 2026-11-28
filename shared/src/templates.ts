@@ -1,5 +1,11 @@
-import { keccak256, toUtf8Bytes } from "ethers";
+import { AbiCoder, keccak256, toUtf8Bytes } from "ethers";
 import templatesData from "../templates.json";
+
+export function computeScopeId(owner: string, name: string): string {
+  return keccak256(
+    AbiCoder.defaultAbiCoder().encode(["address", "string"], [owner, name])
+  );
+}
 
 export interface SeedScopeDefinition {
   name: string;
@@ -99,7 +105,7 @@ export const SEED_SCOPES: SeedScopeDefinition[] = [
     oneTimeUse: false,
     allowSubDelegation: false,
     industry: "Healthcare",
-    description: "Registered scope reserved for negative-demo rejection tests",
+    description: "Medical treatment approval scope (high-privilege, separate from viewing reports)",
   },
   {
     name: "GUEST_ACCESS",
@@ -116,7 +122,7 @@ export const SEED_SCOPES: SeedScopeDefinition[] = [
     requiresLimit: true,
     oneTimeUse: false,
     allowSubDelegation: false,
-    industry: "AI-Agent Demo",
+    industry: "AI Agents",
     description: "Bounded autonomous AI-agent purchase authorization",
   },
   {

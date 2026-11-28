@@ -3,14 +3,12 @@ import { EventEmitter } from "events";
 import { Router, Response } from "express";
 import {
   getAddress,
-  keccak256,
-  toUtf8Bytes,
   verifyTypedData,
   ZeroAddress,
   ZeroHash,
 } from "ethers";
 import { z } from "zod";
-import { buildAllowlistTree, describeTimeWindow } from "@dl/shared";
+import { buildAllowlistTree, describeTimeWindow, refHash as computeRefHash } from "@dl/shared";
 import { AppConfig } from "../config";
 import { SqliteDb } from "../db";
 import { ChainService } from "../services/chain";
@@ -629,7 +627,7 @@ export function createChallengeRouter(
       const rawRef = parsed.data.usageRef;
       const usageRefBytes32 = /^0x[0-9a-fA-F]{64}$/.test(rawRef)
         ? rawRef
-        : keccak256(toUtf8Bytes(rawRef));
+        : computeRefHash(rawRef);
 
       const [valid, reasonBig] = (await chain.readContract.verify(
         row.delegation_id,

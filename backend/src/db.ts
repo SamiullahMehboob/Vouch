@@ -15,12 +15,39 @@ export function openDatabase(dbPath: string): SqliteDb {
 
     CREATE TABLE IF NOT EXISTS scopes_cache (
       scope_id TEXT PRIMARY KEY,
+      owner TEXT NOT NULL DEFAULT '',
       name TEXT NOT NULL,
       requires_limit INTEGER NOT NULL,
       one_time_use INTEGER NOT NULL,
       allow_sub_delegation INTEGER NOT NULL,
       active INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS verified_orgs (
+      address TEXT PRIMARY KEY,
+      verified INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS templates (
+      id TEXT PRIMARY KEY,
+      owner_address TEXT NOT NULL,
+      title_en TEXT NOT NULL,
+      title_ur TEXT,
+      description_en TEXT NOT NULL,
+      description_ur TEXT,
+      category TEXT NOT NULL,
+      scope_id TEXT NOT NULL,
+      config_json TEXT NOT NULL,
+      visibility TEXT NOT NULL CHECK(visibility IN ('private', 'submitted', 'public', 'rejected')),
+      rejection_reason TEXT,
+      usage_count INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_templates_visibility ON templates(visibility);
+    CREATE INDEX IF NOT EXISTS idx_templates_owner ON templates(owner_address);
 
     CREATE TABLE IF NOT EXISTS delegations_cache (
       id INTEGER PRIMARY KEY,
@@ -145,7 +172,6 @@ export function openDatabase(dbPath: string): SqliteDb {
       display_name TEXT NOT NULL,
       verified_by TEXT NOT NULL,
       level TEXT NOT NULL,
-      is_demo_persona INTEGER NOT NULL DEFAULT 0,
       updated_at INTEGER NOT NULL
     );
 

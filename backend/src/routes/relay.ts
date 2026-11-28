@@ -1,6 +1,6 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { getAddress, isAddress, parseEther, ZeroHash } from "ethers";
+import { getAddress, isAddress, ZeroHash } from "ethers";
 import { z } from "zod";
 import { buildAllowlistTree } from "@dl/shared";
 import { AppConfig } from "../config";
@@ -92,7 +92,7 @@ function checkAndIncrementDailyRelayCap(
   ).run(norm, dayUtc);
 }
 
-export function createRelayAndDemoRouter(
+export function createRelayRouter(
   config: AppConfig,
   db: SqliteDb,
   chain: ChainService,
@@ -115,26 +115,6 @@ export function createRelayAndDemoRouter(
         error: {
           code: "RATE_LIMIT_EXCEEDED",
           message: "Too many relay requests for this address",
-        },
-      });
-    },
-  });
-
-  const demoFundLimiter = rateLimit({
-    windowMs: 60 * 1000,
-    limit: Number(process.env.DEMO_FUND_RATE_LIMIT_PER_MIN || 5),
-    standardHeaders: true,
-    legacyHeaders: false,
-    keyGenerator: (req) => {
-      const addr = req.body?.address;
-      if (typeof addr === "string" && isAddress(addr)) return getAddress(addr);
-      return req.ip || "unknown";
-    },
-    handler: (_req, res) => {
-      res.status(429).json({
-        error: {
-          code: "RATE_LIMIT_EXCEEDED",
-          message: "Demo funding rate limit exceeded for this address",
         },
       });
     },
@@ -394,64 +374,6 @@ export function createRelayAndDemoRouter(
       }
     }
   );
-
-  router.post("/demo/fund", demoFundLimiter, async (req, res, next) => {
-    try {
-      if (!config.demoFunding) {
-        throw new AppError(
-          403,
-          "DEMO_FUNDING_DISABLED",
-          "Demo funding is disabled (DEMO_FUNDING must be true)"
-        );
-      }
-      if (!chain.relayerSigner) {
-        throw new AppError(
-          503,
-          "READ_ONLY_MODE",
-          "Relayer wallet is not configured for demo funding"
-        );
-      }
-
-      const parsed = fundBodySchema.safeParse(req.body);
-      if (!parsed.success) {
-        throw new AppError(
-          400,
-          "VALIDATION_ERROR",
-          parsed.error.issues[0].message
-        );
-      }
-
-      const target = getAddress(parsed.data.address);
-      const identity = db
-        .prepare(
-          "SELECT is_demo_persona FROM identities WHERE LOWER(address) = LOWER(?)"
-        )
-        .get(target) as { is_demo_persona: number } | undefined;
-
-      if (!identity || identity.is_demo_persona !== 1) {
-        throw new AppError(
-          403,
-          "NOT_DEMO_PERSONA",
-          "Demo funding is restricted to addresses marked as demo personas"
-        );
-      }
-
-      const value = parseEther(config.demoFundAmount);
-      const tx = await chain.relayerSigner.sendTransaction({
-        to: target,
-        value,
-      });
-      const receipt = await tx.wait(1);
-
-      res.json({
-        address: target,
-        amount: config.demoFundAmount,
-        txHash: receipt?.hash ?? tx.hash,
-      });
-    } catch (err) {
-      next(err);
-    }
-  });
 
   return router;
 }

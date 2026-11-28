@@ -18,7 +18,7 @@ import {
   toUtf8Bytes,
   Wallet,
 } from "ethers";
-import { SEED_SCOPES } from "@dl/shared";
+import { computeScopeId, SEED_SCOPES } from "@dl/shared";
 import abi from "../../shared/abi/DelegationRegistry.json";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -166,6 +166,6 @@ export function getContract(): Contract {
   );
 }
 
-export function scopeId(name: string): string {
-  return keccak256(toUtf8Bytes(name));
+export function scopeId(name: string, owner = DEPLOYER.address): string {
+  return computeScopeId(owner, name);
 }

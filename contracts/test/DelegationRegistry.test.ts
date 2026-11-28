@@ -3,7 +3,7 @@ import { ethers } from "hardhat";
 import { time } from "@nomicfoundation/hardhat-network-helpers";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { DelegationRegistry } from "../typechain-types";
-import { buildAllowlistTree, DAYS_MASK, SEED_SCOPES } from "@dl/shared";
+import { buildAllowlistTree, DAYS_MASK, normalizeReference, refHash, SEED_SCOPES } from "@dl/shared";
 
 const ZERO_BYTES32 = ethers.ZeroHash;
 const ZERO_ADDRESS = ethers.ZeroAddress;
@@ -77,8 +77,10 @@ const REVOKE_EIP712_TYPES = {
   ],
 };
 
-function scopeIdOf(name: string): string {
-  return ethers.keccak256(ethers.toUtf8Bytes(name));
+function scopeIdOf(owner: string, name: string): string {
+  return ethers.keccak256(
+    ethers.AbiCoder.defaultAbiCoder().encode(["address", "string"], [owner, name])
+  );
 }
 
 async function defaultParams(
@@ -126,13 +128,13 @@ describe("DelegationRegistry", function () {
   let stranger: HardhatEthersSigner;
   let relayer: HardhatEthersSigner;
 
-  const SCOPE_PARCEL = scopeIdOf("COLLECT_PARCEL");
-  const SCOPE_DOCUMENT = scopeIdOf("COLLECT_DOCUMENT");
-  const SCOPE_PAYMENT = scopeIdOf("APPROVE_PAYMENT");
-  const SCOPE_REPORTS = scopeIdOf("VIEW_REPORTS");
-  const SCOPE_TREATMENT = scopeIdOf("APPROVE_TREATMENT");
-  const SCOPE_GUEST = scopeIdOf("GUEST_ACCESS");
-  const SCOPE_AI = scopeIdOf("AI_AGENT_PURCHASE");
+  let SCOPE_PARCEL: string;
+  let SCOPE_DOCUMENT: string;
+  let SCOPE_PAYMENT: string;
+  let SCOPE_REPORTS: string;
+  let SCOPE_TREATMENT: string;
+  let SCOPE_GUEST: string;
+  let SCOPE_AI: string;
 
   beforeEach(async function () {
     [
@@ -149,6 +151,14 @@ describe("DelegationRegistry", function () {
       stranger,
       relayer,
     ] = await ethers.getSigners();
+
+    SCOPE_PARCEL = scopeIdOf(admin.address, "COLLECT_PARCEL");
+    SCOPE_DOCUMENT = scopeIdOf(admin.address, "COLLECT_DOCUMENT");
+    SCOPE_PAYMENT = scopeIdOf(admin.address, "APPROVE_PAYMENT");
+    SCOPE_REPORTS = scopeIdOf(admin.address, "VIEW_REPORTS");
+    SCOPE_TREATMENT = scopeIdOf(admin.address, "APPROVE_TREATMENT");
+    SCOPE_GUEST = scopeIdOf(admin.address, "GUEST_ACCESS");
+    SCOPE_AI = scopeIdOf(admin.address, "AI_AGENT_PURCHASE");
 
     const Factory = await ethers.getContractFactory("DelegationRegistry");
     registry = await Factory.deploy();
@@ -178,10 +188,11 @@ describe("DelegationRegistry", function () {
   }
 
   describe("Scope Registry & Admin Controls", function () {
-    it("registers all seed scopes and lists them", async function () {
+    it("registers all seed scopes under deployer namespace and lists them", async function () {
       const ids = await registry.listScopeIds();
       expect(ids.length).to.equal(SEED_SCOPES.length);
       const paymentScope = await registry.getScope(SCOPE_PAYMENT);
+      expect(paymentScope.owner).to.equal(admin.address);
       expect(paymentScope.name).to.equal("APPROVE_PAYMENT");
       expect(paymentScope.requiresLimit).to.equal(true);
       expect(paymentScope.oneTimeUse).to.equal(false);
@@ -189,27 +200,40 @@ describe("DelegationRegistry", function () {
       expect(paymentScope.active).to.equal(true);
     });
 
-    it("rejects scope registration by non-SCOPE_ADMIN_ROLE and handles edge cases", async function () {
+    it("allows anyone to register valid scopes with per-owner cap, ownership checks, and verifiedOrg", async function () {
+      // Stranger can register their own scope with same name under their namespace
       await expect(
-        registry.connect(stranger).registerScope("CUSTOM", false, false, false)
-      ).to.be.revertedWithCustomError(registry, "AccessControlUnauthorizedAccount");
+        registry.connect(stranger).registerScope("COLLECT_PARCEL", false, true, false)
+      ).to.emit(registry, "ScopeRegistered");
+      const strangerScopeId = await registry.computeScopeId(stranger.address, "COLLECT_PARCEL");
+      expect(strangerScopeId).to.not.equal(SCOPE_PARCEL);
 
+      // Name validation: < 3 chars, invalid chars rejected
       await expect(
-        registry.registerScope("", false, false, false)
-      ).to.be.revertedWithCustomError(registry, "EmptyScopeName");
+        registry.connect(stranger).registerScope("AB", false, false, false)
+      ).to.be.revertedWithCustomError(registry, "InvalidScopeName");
+      await expect(
+        registry.connect(stranger).registerScope("BAD SPACE!", false, false, false)
+      ).to.be.revertedWithCustomError(registry, "InvalidScopeName");
 
+      // Duplicate in same namespace rejected
       await expect(
-        registry.registerScope("COLLECT_PARCEL", false, true, false)
+        registry.connect(stranger).registerScope("COLLECT_PARCEL", false, true, false)
       ).to.be.revertedWithCustomError(registry, "ScopeAlreadyRegistered");
 
-      const unknownScope = scopeIdOf("NON_EXISTENT");
+      const unknownScope = scopeIdOf(admin.address, "NON_EXISTENT");
       await expect(
         registry.setScopeActive(unknownScope, false)
       ).to.be.revertedWithCustomError(registry, "ScopeNotFound");
 
+      // Non-owner cannot deactivate admin's scope, but owner can deactivate own scope, and admin can deactivate any
       await expect(
         registry.connect(stranger).setScopeActive(SCOPE_REPORTS, false)
-      ).to.be.revertedWithCustomError(registry, "AccessControlUnauthorizedAccount");
+      ).to.be.revertedWithCustomError(registry, "NotScopeOwnerOrAdmin");
+
+      await expect(registry.connect(stranger).setScopeActive(strangerScopeId, false))
+        .to.emit(registry, "ScopeActiveChanged")
+        .withArgs(strangerScopeId, false);
 
       await expect(registry.setScopeActive(SCOPE_REPORTS, false))
         .to.emit(registry, "ScopeActiveChanged")
@@ -219,6 +243,14 @@ describe("DelegationRegistry", function () {
       await expect(
         registry.connect(grantor).createDelegation(p)
       ).to.be.revertedWithCustomError(registry, "ScopeNotActive");
+
+      // verifiedOrg flag
+      await expect(registry.connect(stranger).setVerifiedOrg(stranger.address, true))
+        .to.be.revertedWithCustomError(registry, "AccessControlUnauthorizedAccount");
+      await expect(registry.setVerifiedOrg(stranger.address, true))
+        .to.emit(registry, "VerifiedOrgChanged")
+        .withArgs(stranger.address, true);
+      expect(await registry.verifiedOrg(stranger.address)).to.equal(true);
     });
 
     it("enforces admin pause/unpause and maxDuration updates", async function () {
@@ -821,6 +853,85 @@ describe("DelegationRegistry", function () {
         SCOPE_AI,
         100n,
         hashWrong,
+        []
+      );
+      expect(ok).to.equal(true);
+    });
+
+    it("regression: 1-leaf COLLECT_PARCEL tree with normalizeReference + refHash", async function () {
+      const oneLeaf = buildAllowlistTree(["TRACK-PK-1001"]);
+      const p = await defaultParams(delegate.address, SCOPE_PARCEL, {
+        allowlistRoot: oneLeaf.root,
+      });
+      await registry.connect(grantor).createDelegation(p);
+
+      const exactHash = refHash("TRACK-PK-1001");
+      const exactProof = oneLeaf.proofFor("TRACK-PK-1001");
+      console.log("    [Step 2 Regression] 1-leaf root:", oneLeaf.root);
+      console.log("    [Step 2 Regression] refHash:", exactHash);
+      console.log("    [Step 2 Regression] proof:", JSON.stringify(exactProof));
+
+      let [ok, reason] = await registry.verify(
+        1n,
+        delegate.address,
+        SCOPE_PARCEL,
+        0n,
+        exactHash,
+        exactProof
+      );
+      expect(ok).to.equal(true);
+      expect(reason).to.equal(ReasonCode.OK);
+
+      // Different case + extra spaces -> normalized to same refHash -> ALLOWED
+      expect(normalizeReference("  track-pk-1001  ")).to.equal("track-pk-1001");
+      const messyHash = refHash("  track-pk-1001  ");
+      const messyProof = oneLeaf.proofFor("  track-pk-1001  ");
+      expect(messyHash).to.equal(exactHash);
+      [ok, reason] = await registry.verify(
+        1n,
+        delegate.address,
+        SCOPE_PARCEL,
+        0n,
+        messyHash,
+        messyProof
+      );
+      expect(ok).to.equal(true);
+
+      // Different text -> NOT_IN_ALLOWLIST
+      [ok, reason] = await registry.verify(
+        1n,
+        delegate.address,
+        SCOPE_PARCEL,
+        0n,
+        refHash("TRACK-PK-9999"),
+        exactProof
+      );
+      expect(ok).to.equal(false);
+      expect(reason).to.equal(ReasonCode.NOT_IN_ALLOWLIST);
+
+      // Empty ref when allowlist exists -> NOT_IN_ALLOWLIST
+      [ok, reason] = await registry.verify(
+        1n,
+        delegate.address,
+        SCOPE_PARCEL,
+        0n,
+        refHash("   "),
+        []
+      );
+      expect(ok).to.equal(false);
+      expect(reason).to.equal(ReasonCode.NOT_IN_ALLOWLIST);
+
+      // Empty ref when NO allowlist exists (root = 0) -> OK
+      const noAllowlist = await defaultParams(delegate.address, SCOPE_PARCEL, {
+        allowlistRoot: ZERO_BYTES32,
+      });
+      await registry.connect(grantor).createDelegation(noAllowlist);
+      [ok, reason] = await registry.verify(
+        2n,
+        delegate.address,
+        SCOPE_PARCEL,
+        0n,
+        refHash(""),
         []
       );
       expect(ok).to.equal(true);

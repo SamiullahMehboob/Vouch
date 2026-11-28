@@ -20,8 +20,7 @@ export interface AppConfigOverrides {
   encryptionKey?: string;
   jwtSecret?: string;
   frontendOrigin?: string;
-  demoFunding?: boolean;
-  demoFundAmount?: string;
+  adminAddresses?: string[];
   dbPath?: string;
   pollIntervalMs?: number;
   dailyRelayCap?: number;
@@ -45,8 +44,7 @@ export interface AppConfig {
   jwtSecret: string;
   jwtSecretEphemeral: boolean;
   frontendOrigin: string;
-  demoFunding: boolean;
-  demoFundAmount: string;
+  adminAddresses: string[];
   dbPath: string;
   pollIntervalMs: number;
   dailyRelayCap: number;
@@ -58,7 +56,7 @@ export interface AppConfig {
     verifier: boolean;
     oracle: boolean;
     encryption: boolean;
-    demoFunding: boolean;
+    contractConfigured: boolean;
   };
 }
 
@@ -98,21 +96,14 @@ export function createLogger(): Logger {
 export function loadConfig(overrides: AppConfigOverrides = {}): AppConfig {
   const networkName =
     overrides.networkName ??
-    (process.env.NETWORK_NAME?.trim() || "localhost");
+    (process.env.NETWORK_NAME?.trim() || "fuji");
 
   const deploymentsMap = sharedDeployments as Record<
     string,
     { address: string; chainId: number; deployBlock: number }
   >;
   const dep = deploymentsMap[networkName];
-
-  const contractAddress =
-    overrides.contractAddress ?? (dep?.address || "");
-  if (!contractAddress) {
-    throw new Error(
-      `No deployment found for network "${networkName}" in shared/deployments.json. Run local deploy first.`
-    );
-  }
+  const contractAddress = overrides.contractAddress ?? (dep?.address || "");
 
   const defaultRpc =
     networkName === "fuji"
@@ -154,14 +145,15 @@ export function loadConfig(overrides: AppConfigOverrides = {}): AppConfig {
 
   const frontendOrigin =
     overrides.frontendOrigin ??
-    (process.env.FRONTEND_ORIGIN?.trim() || "http://localhost:5173");
+    (process.env.FRONTEND_ORIGIN?.trim() || "http://localhost:3000");
 
-  const demoFunding =
-    overrides.demoFunding ??
-    (process.env.DEMO_FUNDING?.trim().toLowerCase() === "true");
-  const demoFundAmount =
-    overrides.demoFundAmount ??
-    (process.env.DEMO_FUND_AMOUNT?.trim() || "0.01");
+  const rawAdmins = process.env.ADMIN_ADDRESSES?.trim() || "";
+  const adminAddresses =
+    overrides.adminAddresses ??
+    rawAdmins
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
 
   const defaultDbPath = path.resolve(
     __dirname,
@@ -199,11 +191,11 @@ export function loadConfig(overrides: AppConfigOverrides = {}): AppConfig {
         : "http://127.0.0.1:8545"));
 
   const capabilities = {
-    relay: relayerPrivateKey.length > 0,
-    verifier: verifierPrivateKey.length > 0,
-    oracle: oraclePrivateKey.length > 0,
+    relay: relayerPrivateKey.length > 0 && contractAddress.length > 0,
+    verifier: verifierPrivateKey.length > 0 && contractAddress.length > 0,
+    oracle: oraclePrivateKey.length > 0 && contractAddress.length > 0,
     encryption: encryptionKey !== null,
-    demoFunding: demoFunding && relayerPrivateKey.length > 0,
+    contractConfigured: contractAddress.length > 0,
   };
 
   const readOnlyMode =
@@ -225,8 +217,7 @@ export function loadConfig(overrides: AppConfigOverrides = {}): AppConfig {
     jwtSecret,
     jwtSecretEphemeral,
     frontendOrigin,
-    demoFunding,
-    demoFundAmount,
+    adminAddresses,
     dbPath,
     pollIntervalMs,
     dailyRelayCap,

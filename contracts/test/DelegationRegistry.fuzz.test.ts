@@ -18,13 +18,13 @@ describe("DelegationRegistry Invariants (Property/Fuzz)", function () {
   }
 
   it("enforces usedTotal <= totalLimit and usesCount <= maxUses across 20 randomized runs", async function () {
-    const [, grantor, delegate, verifier] = await ethers.getSigners();
+    const [deployer, grantor, delegate, verifier] = await ethers.getSigners();
     const Factory = await ethers.getContractFactory("DelegationRegistry");
     const registry = await Factory.deploy();
     await registry.registerScope("APPROVE_PAYMENT", true, false, true);
     await registry.grantRole(await registry.VERIFIER_ROLE(), verifier.address);
 
-    const scopeId = ethers.keccak256(ethers.toUtf8Bytes("APPROVE_PAYMENT"));
+    const scopeId = await registry.computeScopeId(deployer.address, "APPROVE_PAYMENT");
     const rand = prng(20261128);
 
     for (let run = 0; run < 20; run++) {
@@ -104,13 +104,13 @@ describe("DelegationRegistry Invariants (Property/Fuzz)", function () {
   });
 
   it("guarantees child authority never exceeds parent remaining budget or expiry", async function () {
-    const [, grantor, delegate, subDelegate, verifier] =
+    const [deployer, grantor, delegate, subDelegate, verifier] =
       await ethers.getSigners();
     const Factory = await ethers.getContractFactory("DelegationRegistry");
     const registry = await Factory.deploy();
     await registry.registerScope("APPROVE_PAYMENT", true, false, true);
     await registry.grantRole(await registry.VERIFIER_ROLE(), verifier.address);
-    const scopeId = ethers.keccak256(ethers.toUtf8Bytes("APPROVE_PAYMENT"));
+    const scopeId = await registry.computeScopeId(deployer.address, "APPROVE_PAYMENT");
 
     const now = await time.latest();
     const pTx = await registry.connect(grantor).createDelegation({

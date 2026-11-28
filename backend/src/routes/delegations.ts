@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { getAddress, isAddress, keccak256, toUtf8Bytes, ZeroAddress } from "ethers";
+import { getAddress, isAddress, ZeroAddress } from "ethers";
+import { refHash as computeRefHash } from "@dl/shared";
 import { z } from "zod";
 import { summarizeDelegation } from "@dl/shared";
 import { AppConfig } from "../config";
@@ -615,7 +616,7 @@ export function createDelegationsRouter(
       const rawRef = parsed.data.usageRef;
       const usageRefBytes32 = /^0x[0-9a-fA-F]{64}$/.test(rawRef)
         ? rawRef
-        : keccak256(toUtf8Bytes(rawRef));
+        : computeRefHash(rawRef);
 
       const calldata = chain.iface.encodeFunctionData("flagDispute", [
         BigInt(delegationId),

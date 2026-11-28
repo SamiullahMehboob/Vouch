@@ -83,6 +83,9 @@ export class IndexerService {
   }
 
   private async runSync(): Promise<number> {
+    if (!this.config.contractAddress) {
+      return 0;
+    }
     const latestBlock = await this.chain.provider.getBlockNumber();
     const savedLast = this.getLastIndexedBlock();
     const startFrom =
@@ -169,9 +172,10 @@ export class IndexerService {
         this.db
           .prepare(
             `INSERT INTO scopes_cache
-              (scope_id, name, requires_limit, one_time_use, allow_sub_delegation, active)
-             VALUES (?, ?, ?, ?, ?, 1)
+              (scope_id, owner, name, requires_limit, one_time_use, allow_sub_delegation, active)
+             VALUES (?, ?, ?, ?, ?, ?, 1)
              ON CONFLICT(scope_id) DO UPDATE SET
+               owner = excluded.owner,
                name = excluded.name,
                requires_limit = excluded.requires_limit,
                one_time_use = excluded.one_time_use,
@@ -180,10 +184,26 @@ export class IndexerService {
           )
           .run(
             String(argsObj.scopeId),
+            String(argsObj.owner ?? ""),
             String(argsObj.name),
             argsObj.requiresLimit ? 1 : 0,
             argsObj.oneTimeUse ? 1 : 0,
             argsObj.allowSubDelegation ? 1 : 0
+          );
+        break;
+      case "VerifiedOrgChanged":
+        this.db
+          .prepare(
+            `INSERT INTO verified_orgs (address, verified, updated_at)
+             VALUES (?, ?, ?)
+             ON CONFLICT(address) DO UPDATE SET
+               verified = excluded.verified,
+               updated_at = excluded.updated_at`
+          )
+          .run(
+            String(argsObj.org),
+            argsObj.verified ? 1 : 0,
+            rawTs
           );
         break;
       case "ScopeActiveChanged":

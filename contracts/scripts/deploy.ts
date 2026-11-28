@@ -59,13 +59,19 @@ async function main(): Promise<void> {
       s.allowSubDelegation
     );
     await tx.wait();
+    const onChainScopeId = ethers.keccak256(
+      ethers.AbiCoder.defaultAbiCoder().encode(
+        ["address", "string"],
+        [deployer.address, s.name]
+      )
+    );
     scopeEntries[s.name] = {
-      id: s.id,
+      id: onChainScopeId,
       requiresLimit: s.requiresLimit,
       oneTimeUse: s.oneTimeUse,
       allowSubDelegation: s.allowSubDelegation,
     };
-    console.log(`  Registered scope ${s.name} (${s.id})`);
+    console.log(`  Registered scope ${s.name} (${onChainScopeId}) owner=${deployer.address}`);
   }
 
   // Grant VERIFIER_ROLE: VERIFIER_ADDRESS on local networks if set, else deployer

@@ -24,6 +24,7 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
     bytes32 public constant WITNESS_ROLE = keccak256("WITNESS_ROLE");
 
     uint256 public constant MAX_CHAIN_DEPTH = 3;
+    uint256 public constant MAX_SCOPES_PER_OWNER = 20;
 
     bytes32 public constant DELEGATION_PARAMS_TYPEHASH =
         keccak256(
@@ -76,6 +77,7 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
     }
 
     struct Scope {
+        address owner;
         string name;
         bool requiresLimit;
         bool oneTimeUse;
@@ -147,6 +149,8 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
 
     mapping(bytes32 => Scope) private _scopes;
     bytes32[] private _scopeIds;
+    mapping(address => uint256) public scopeCountByOwner;
+    mapping(address => bool) public verifiedOrg;
 
     mapping(uint256 => Delegation) public delegations;
     mapping(uint256 => Rules) public rules;
@@ -168,12 +172,14 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
 
     event ScopeRegistered(
         bytes32 indexed scopeId,
+        address indexed owner,
         string name,
         bool requiresLimit,
         bool oneTimeUse,
         bool allowSubDelegation
     );
     event ScopeActiveChanged(bytes32 indexed scopeId, bool active);
+    event VerifiedOrgChanged(address indexed org, bool verified);
     event Created(
         uint256 indexed id,
         address indexed grantor,
@@ -222,7 +228,9 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
     // Custom Errors
     // -------------------------------------------------------------------------
 
-    error EmptyScopeName();
+    error InvalidScopeName();
+    error ScopeRegistrationCapReached();
+    error NotScopeOwnerOrAdmin();
     error ScopeAlreadyRegistered(bytes32 scopeId);
     error ScopeNotFound(bytes32 scopeId);
     error ScopeNotActive(bytes32 scopeId);
@@ -269,30 +277,58 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
     }
 
     // -------------------------------------------------------------------------
-    // Scope Registry (SCOPE_ADMIN_ROLE)
+    // Open Scope Registry & Verified Organizations
     // -------------------------------------------------------------------------
 
     /**
-     * @notice Registers a new industry or action scope.
-     * @param name Human-readable unique scope name (e.g. "COLLECT_PARCEL").
+     * @notice Computes deterministic scopeId = keccak256(abi.encode(owner, name)).
+     */
+    function computeScopeId(
+        address owner,
+        string calldata name
+    ) external pure returns (bytes32) {
+        return keccak256(abi.encode(owner, name));
+    }
+
+    /**
+     * @notice Registers a new industry or action scope owned by msg.sender.
+     * @param name 3-48 chars matching [A-Za-z0-9_:-].
      * @param requiresLimit Whether delegations under this scope must set limitPerUse > 0.
      * @param oneTimeUse Whether delegations under this scope are forced to maxUses = 1.
      * @param allowSubDelegation Whether delegations under this scope may permit sub-delegation.
-     * @return scopeId Deterministic identifier keccak256(bytes(name)).
+     * @return scopeId Deterministic identifier keccak256(abi.encode(msg.sender, name)).
      */
     function registerScope(
         string calldata name,
         bool requiresLimit,
         bool oneTimeUse,
         bool allowSubDelegation
-    ) external onlyRole(SCOPE_ADMIN_ROLE) returns (bytes32 scopeId) {
-        if (bytes(name).length == 0) revert EmptyScopeName();
-        scopeId = keccak256(bytes(name));
+    ) external whenNotPaused returns (bytes32 scopeId) {
+        bytes memory b = bytes(name);
+        if (b.length < 3 || b.length > 48) revert InvalidScopeName();
+        for (uint256 i = 0; i < b.length; i++) {
+            bytes1 c = b[i];
+            bool ok = (c >= 0x30 && c <= 0x39) || // 0-9
+                (c >= 0x41 && c <= 0x5A) || // A-Z
+                (c >= 0x61 && c <= 0x7A) || // a-z
+                c == 0x5F || // _
+                c == 0x3A || // :
+                c == 0x2D;   // -
+            if (!ok) revert InvalidScopeName();
+        }
+
+        if (scopeCountByOwner[msg.sender] >= MAX_SCOPES_PER_OWNER) {
+            revert ScopeRegistrationCapReached();
+        }
+
+        scopeId = keccak256(abi.encode(msg.sender, name));
         if (bytes(_scopes[scopeId].name).length != 0) {
             revert ScopeAlreadyRegistered(scopeId);
         }
 
+        scopeCountByOwner[msg.sender] += 1;
         _scopes[scopeId] = Scope({
+            owner: msg.sender,
             name: name,
             requiresLimit: requiresLimit,
             oneTimeUse: oneTimeUse,
@@ -303,6 +339,7 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
 
         emit ScopeRegistered(
             scopeId,
+            msg.sender,
             name,
             requiresLimit,
             oneTimeUse,
@@ -311,19 +348,35 @@ contract DelegationRegistry is AccessControl, Pausable, EIP712 {
     }
 
     /**
-     * @notice Activates or deactivates an existing scope.
+     * @notice Activates or deactivates an existing scope (owner, SCOPE_ADMIN_ROLE, or DEFAULT_ADMIN_ROLE).
      * @param scopeId Scope identifier to update.
      * @param active New active status.
      */
-    function setScopeActive(
-        bytes32 scopeId,
-        bool active
-    ) external onlyRole(SCOPE_ADMIN_ROLE) {
-        if (bytes(_scopes[scopeId].name).length == 0) {
+    function setScopeActive(bytes32 scopeId, bool active) external {
+        Scope storage s = _scopes[scopeId];
+        if (bytes(s.name).length == 0) {
             revert ScopeNotFound(scopeId);
         }
-        _scopes[scopeId].active = active;
+        if (
+            msg.sender != s.owner &&
+            !hasRole(DEFAULT_ADMIN_ROLE, msg.sender) &&
+            !hasRole(SCOPE_ADMIN_ROLE, msg.sender)
+        ) {
+            revert NotScopeOwnerOrAdmin();
+        }
+        s.active = active;
         emit ScopeActiveChanged(scopeId, active);
+    }
+
+    /**
+     * @notice Marks or unmarks an organization address as verified by the platform admin.
+     */
+    function setVerifiedOrg(
+        address org,
+        bool verified
+    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        verifiedOrg[org] = verified;
+        emit VerifiedOrgChanged(org, verified);
     }
 
     // -------------------------------------------------------------------------

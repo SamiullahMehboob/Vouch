@@ -13,10 +13,11 @@ import { createAuthMiddleware } from "./middleware/auth";
 import { createErrorHandler } from "./utils/errors";
 import { createSystemRouter } from "./routes/system";
 import { createAuthRouter } from "./routes/auth";
-import { createRelayAndDemoRouter } from "./routes/relay";
+import { createRelayRouter } from "./routes/relay";
 import { createChallengeRouter } from "./routes/challenge";
 import { createDelegationsRouter } from "./routes/delegations";
 import { createFeaturesRouter } from "./routes/adminAndFeatures";
+import { createTemplatesRouter } from "./routes/templates";
 
 export interface AppInstance {
   app: Express;
@@ -68,8 +69,9 @@ export function createApp(overrides: AppConfigOverrides = {}): AppInstance {
   const authMiddleware = createAuthMiddleware(config, chain);
 
   app.use("/api", createSystemRouter(config, db, indexer));
+  app.use("/api", createTemplatesRouter(config, db, authMiddleware));
   app.use("/api/auth", createAuthRouter(config, db, chain));
-  app.use("/api", createRelayAndDemoRouter(config, db, chain, indexer));
+  app.use("/api", createRelayRouter(config, db, chain, indexer));
   app.use("/api", createChallengeRouter(config, db, chain, indexer));
   app.use(
     "/api",

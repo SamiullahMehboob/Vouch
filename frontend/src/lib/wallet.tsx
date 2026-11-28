@@ -5,24 +5,13 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { BrowserProvider, Contract, InterfaceAbi, Wallet } from "ethers";
+import { BrowserProvider, Contract, InterfaceAbi } from "ethers";
 import { abi as registryAbi } from "@dl/shared";
 import { apiFetch, BackendConfig } from "./api";
 import { API_BASE_URL, NETWORKS, TARGET_NETWORK } from "./config";
-
-export type PersonaId = "sara" | "ali" | "clerk" | "bilal" | "drkhan";
-
-export interface DemoPersona {
-  id: PersonaId;
-  name: string;
-  roleLabel: string;
-  address: string;
-  privateKey: string;
-}
 
 export interface NotificationToast {
   id: string;
@@ -33,60 +22,17 @@ export interface NotificationToast {
   createdAt: number;
 }
 
-const PERSONA_TEMPLATES: { id: PersonaId; name: string; roleLabel: string }[] = [
-  { id: "sara", name: "Sara", roleLabel: "Grantor" },
-  { id: "ali", name: "Ali", roleLabel: "Delegate" },
-  { id: "clerk", name: "Clerk", roleLabel: "Verifier" },
-  { id: "bilal", name: "Bilal", roleLabel: "Overseas Worker" },
-  { id: "drkhan", name: "Dr. Khan", roleLabel: "Doctor / Witness" },
-];
-
-const STORAGE_KEY = "dl_demo_personas_v1";
-
-function loadOrGeneratePersonas(): DemoPersona[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as DemoPersona[];
-      if (Array.isArray(parsed) && parsed.length === PERSONA_TEMPLATES.length) {
-        return parsed;
-      }
-    }
-  } catch {
-    // regenerate
-  }
-
-  const created: DemoPersona[] = PERSONA_TEMPLATES.map((tpl) => {
-    const w = Wallet.createRandom();
-    return {
-      id: tpl.id,
-      name: tpl.name,
-      roleLabel: tpl.roleLabel,
-      address: w.address,
-      privateKey: w.privateKey,
-    };
-  });
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(created));
-  return created;
-}
-
 interface WalletContextValue {
-  mode: "none" | "metamask" | "demo";
+  mode: "none" | "metamask";
   address: string | null;
   chainId: number | null;
   wrongNetwork: boolean;
   jwt: string | null;
   isAdmin: boolean;
-  personas: DemoPersona[];
-  activePersonaId: PersonaId;
   backendConfig: BackendConfig | null;
   backendError: string | null;
   toasts: NotificationToast[];
   dismissToast: (id: string) => void;
-  enableDemoMode: (personaId?: PersonaId) => Promise<void>;
-  switchPersona: (personaId: PersonaId) => Promise<void>;
-  disableDemoMode: () => void;
   connectMetaMask: () => Promise<void>;
   switchOrAddTargetNetwork: () => Promise<void>;
   signInWithWallet: () => Promise<string | null>;
@@ -97,16 +43,15 @@ interface WalletContextValue {
   ) => Promise<string>;
   sendContractTx: (method: string, args: unknown[]) => Promise<string>;
   refreshConfig: () => Promise<void>;
+  disconnect: () => void;
 }
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 
 export function WalletProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<"none" | "metamask" | "demo">("none");
+  const [mode, setMode] = useState<"none" | "metamask">("none");
   const [metaAddress, setMetaAddress] = useState<string | null>(null);
   const [metaChainId, setMetaChainId] = useState<number | null>(null);
-  const [personas, setPersonas] = useState<DemoPersona[]>([]);
-  const [activePersonaId, setActivePersonaId] = useState<PersonaId>("sara");
   const [jwt, setJwt] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [backendConfig, setBackendConfig] = useState<BackendConfig | null>(null);
@@ -130,61 +75,31 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void refreshConfig();
-    setPersonas(loadOrGeneratePersonas());
     const savedMode = localStorage.getItem("dl_wallet_mode");
-    const savedPersona = localStorage.getItem("dl_demo_persona") as PersonaId | null;
-    if (savedPersona && PERSONA_TEMPLATES.some((p) => p.id === savedPersona)) {
-      setActivePersonaId(savedPersona);
-    }
-    if (savedMode === "demo") {
-      setMode("demo");
+    if (savedMode === "metamask") {
+      setMode("metamask");
+      // Could attempt to reconnect automatically if needed
     }
   }, [refreshConfig]);
 
-  const activePersona = useMemo(
-    () => personas.find((p) => p.id === activePersonaId) ?? personas[0] ?? null,
-    [personas, activePersonaId]
-  );
-
-  const address =
-    mode === "demo"
-      ? activePersona?.address ?? null
-      : mode === "metamask"
-        ? metaAddress
-        : null;
-
-  const chainId = mode === "demo" ? targetChainId : metaChainId;
+  const address = mode === "metamask" ? metaAddress : null;
+  const chainId = metaChainId;
   const wrongNetwork =
     mode === "metamask" && metaChainId !== null && metaChainId !== targetChainId;
 
   const signMessageWithCurrent = useCallback(
-    async (
-      message: string,
-      overrideMode?: "demo" | "metamask",
-      overridePersona?: DemoPersona | null
-    ): Promise<string> => {
-      const effectiveMode = overrideMode ?? mode;
-      if (effectiveMode === "demo") {
-        const p = overridePersona ?? activePersona;
-        if (!p) throw new Error("Demo persona not initialized");
-        const w = new Wallet(p.privateKey);
-        return w.signMessage(message);
-      }
+    async (message: string): Promise<string> => {
       const eth = (window as unknown as { ethereum?: unknown }).ethereum;
       if (!eth) throw new Error("MetaMask is not installed");
       const provider = new BrowserProvider(eth as never);
       const signer = await provider.getSigner();
       return signer.signMessage(message);
     },
-    [mode, activePersona]
+    []
   );
 
   const authenticateAddress = useCallback(
-    async (
-      addr: string,
-      overrideMode: "demo" | "metamask",
-      overridePersona?: DemoPersona | null
-    ): Promise<string | null> => {
+    async (addr: string): Promise<string | null> => {
       const key = addr.toLowerCase();
       if (authInFlightRef.current === key) {
         return null;
@@ -195,11 +110,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           method: "POST",
           body: { address: addr },
         });
-        const sig = await signMessageWithCurrent(
-          nonceRes.message,
-          overrideMode,
-          overridePersona
-        );
+        const sig = await signMessageWithCurrent(nonceRes.message);
         const loginRes = await apiFetch<{ token: string; isAdmin: boolean }>(
           "/api/auth/login",
           {
@@ -223,41 +134,6 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     [signMessageWithCurrent]
   );
 
-  const enableDemoMode = useCallback(
-    async (personaId?: PersonaId) => {
-      const list = personas.length > 0 ? personas : loadOrGeneratePersonas();
-      if (personas.length === 0) setPersonas(list);
-      const chosenId = personaId ?? activePersonaId;
-      const chosen = list.find((p) => p.id === chosenId) ?? list[0];
-      setActivePersonaId(chosen.id);
-      setMode("demo");
-      localStorage.setItem("dl_wallet_mode", "demo");
-      localStorage.setItem("dl_demo_persona", chosen.id);
-      await authenticateAddress(chosen.address, "demo", chosen);
-    },
-    [personas, activePersonaId, authenticateAddress]
-  );
-
-  const switchPersona = useCallback(
-    async (personaId: PersonaId) => {
-      const list = personas.length > 0 ? personas : loadOrGeneratePersonas();
-      const chosen = list.find((p) => p.id === personaId) ?? list[0];
-      setActivePersonaId(chosen.id);
-      setMode("demo");
-      localStorage.setItem("dl_wallet_mode", "demo");
-      localStorage.setItem("dl_demo_persona", chosen.id);
-      await authenticateAddress(chosen.address, "demo", chosen);
-    },
-    [personas, authenticateAddress]
-  );
-
-  const disableDemoMode = useCallback(() => {
-    setMode("none");
-    setJwt(null);
-    setIsAdmin(false);
-    localStorage.removeItem("dl_wallet_mode");
-  }, []);
-
   const connectMetaMask = useCallback(async () => {
     const eth = (window as unknown as {
       ethereum?: {
@@ -265,7 +141,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       };
     }).ethereum;
     if (!eth) {
-      throw new Error("MetaMask not found. Enable Demo Mode or install MetaMask.");
+      throw new Error("MetaMask not found. Please install MetaMask.");
     }
     const provider = new BrowserProvider(eth as never);
     const accounts = (await eth.request({
@@ -277,8 +153,17 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setMetaChainId(Number(net.chainId));
     setMode("metamask");
     localStorage.setItem("dl_wallet_mode", "metamask");
-    await authenticateAddress(addr, "metamask");
+    await authenticateAddress(addr);
   }, [authenticateAddress]);
+
+  const disconnect = useCallback(() => {
+    setMode("none");
+    setMetaAddress(null);
+    setMetaChainId(null);
+    setJwt(null);
+    setIsAdmin(false);
+    localStorage.removeItem("dl_wallet_mode");
+  }, []);
 
   const switchOrAddTargetNetwork = useCallback(async () => {
     const eth = (window as unknown as {
@@ -314,8 +199,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithWallet = useCallback(async () => {
     if (!address || mode === "none") return null;
-    return authenticateAddress(address, mode, activePersona);
-  }, [address, mode, activePersona, authenticateAddress]);
+    return authenticateAddress(address);
+  }, [address, mode, authenticateAddress]);
 
   const signTypedData = useCallback(
     async (
@@ -323,11 +208,6 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       types: Record<string, { name: string; type: string }[]>,
       message: Record<string, unknown>
     ): Promise<string> => {
-      if (mode === "demo") {
-        if (!activePersona) throw new Error("Demo persona not ready");
-        const w = new Wallet(activePersona.privateKey);
-        return w.signTypedData(domain as never, types, message);
-      }
       if (mode === "metamask") {
         const eth = (window as unknown as { ethereum?: unknown }).ethereum;
         if (!eth) throw new Error("MetaMask not installed");
@@ -335,9 +215,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         const signer = await provider.getSigner();
         return signer.signTypedData(domain as never, types, message);
       }
-      throw new Error("Connect a wallet or enable Demo Mode first");
+      throw new Error("Connect a wallet first");
     },
-    [mode, activePersona]
+    [mode]
   );
 
   const sendContractTx = useCallback(
@@ -359,39 +239,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         const receipt = await tx.wait(1);
         return receipt.hash;
       }
-      if (mode === "demo" && activePersona) {
-        const { JsonRpcProvider } = await import("ethers");
-        const net = targetChainId === 43113 ? NETWORKS.fuji : NETWORKS.localhost;
-        const rpc = new JsonRpcProvider(net.rpcUrl, net.chainId, {
-          staticNetwork: true,
-        });
-        const wallet = new Wallet(activePersona.privateKey, rpc);
-        const bal = await rpc.getBalance(wallet.address);
-        if (bal === 0n) {
-          throw new Error(
-            `${activePersona.name} has 0 gas for direct on-chain transactions. Fund this demo persona or use gasless relayer actions.`
-          );
-        }
-        const contract = new Contract(
-          backendConfig.address,
-          registryAbi as InterfaceAbi,
-          wallet
-        );
-        const tx = await contract[method](...args);
-        const receipt = await tx.wait(1);
-        return receipt.hash;
-      }
-      throw new Error("Connect a wallet or enable Demo Mode first");
+      throw new Error("Connect a wallet first");
     },
-    [backendConfig, mode, activePersona, targetChainId]
+    [backendConfig, mode]
   );
-
-  // Auto-authenticate when entering demo mode on reload
-  useEffect(() => {
-    if (mode === "demo" && activePersona && !jwt && backendConfig) {
-      void authenticateAddress(activePersona.address, "demo", activePersona);
-    }
-  }, [mode, activePersona, jwt, backendConfig, authenticateAddress]);
 
   // Listen for live SSE notifications when JWT is present
   useEffect(() => {
@@ -402,7 +253,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     async function listenSse() {
       try {
         const res = await fetch(`${API_BASE_URL}/api/events`, {
-          headers: { Authorization: `Bearer ${jwt}` },
+          token: jwt,
           signal: ctrl.signal,
         });
         if (!res.body) return;
@@ -469,21 +320,17 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         wrongNetwork,
         jwt,
         isAdmin,
-        personas,
-        activePersonaId,
         backendConfig,
         backendError,
         toasts,
         dismissToast,
-        enableDemoMode,
-        switchPersona,
-        disableDemoMode,
         connectMetaMask,
         switchOrAddTargetNetwork,
         signInWithWallet,
         signTypedData,
         sendContractTx,
         refreshConfig,
+        disconnect,
       }}
     >
       {children}

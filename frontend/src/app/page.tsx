@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { Button, Card } from "../components/ui";
 
 export default function LandingPage() {
@@ -8,13 +9,14 @@ export default function LandingPage() {
     <div className="space-y-24 pb-24">
       {/* Hero Section */}
       <section className="text-center pt-16">
-        <motion.h1 
-          className="text-5xl font-serif font-bold mb-6"
+        <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
+          className="flex justify-center mb-6"
         >
-          Revocable, Scoped Authority
-        </motion.h1>
+          <Image src="/brand/vouch-logo-light.svg" alt="Vouch" width={280} height={107} className="dark:hidden" priority />
+          <Image src="/brand/vouch-logo-dark.svg" alt="Vouch" width={280} height={107} className="hidden dark:block" priority />
+        </motion.div>
         <motion.p 
           className="text-xl text-muted max-w-2xl mx-auto mb-10"
           initial={{ opacity: 0 }}
@@ -43,26 +45,26 @@ export default function LandingPage() {
         <Card className="p-8 w-full max-w-4xl bg-elevated/50">
           <div className="flex justify-between items-center text-center">
             <motion.div className="space-y-2" animate={{ scale: [1, 1.05, 1] }} transition={{ repeat: Infinity, duration: 3 }}>
-              <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto text-2xl">👩</div>
-              <p className="font-bold">Sara (Owner)</p>
+              <div className="w-16 h-16 bg-orange-100 text-orange-700 rounded-full flex items-center justify-center mx-auto text-xl font-bold">C</div>
+              <p className="font-bold">Client</p>
             </motion.div>
             <motion.div className="flex-1 h-1 bg-orange-500/30 mx-4 relative" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1 }}>
                <motion.div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-orange-600 rounded-full" animate={{ left: ["0%", "100%"] }} transition={{ repeat: Infinity, duration: 2 }} />
             </motion.div>
             <motion.div className="space-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto text-2xl">🧑</div>
-              <p className="font-bold">Bilal (Delegate)</p>
+              <div className="w-16 h-16 bg-green-100 text-green-700 rounded-full flex items-center justify-center mx-auto text-xl font-bold">D</div>
+              <p className="font-bold">Delegate</p>
             </motion.div>
             <motion.div className="flex-1 h-1 bg-green-500/30 mx-4 relative" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1, duration: 1 }}>
                <motion.div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-green-600 rounded-full" animate={{ left: ["0%", "100%"] }} transition={{ repeat: Infinity, duration: 2, delay: 1 }} />
             </motion.div>
             <motion.div className="space-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}>
-              <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto text-2xl">🧑‍💼</div>
-              <p className="font-bold">Clerk (Verifier)</p>
+              <div className="w-16 h-16 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto text-xl font-bold">V</div>
+              <p className="font-bold">Verifier</p>
             </motion.div>
             <motion.div className="flex-1 h-1 bg-amber-500/30 mx-4" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 2, duration: 1 }} />
             <motion.div className="space-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.5 }}>
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto text-2xl">⛓️</div>
+              <div className="w-16 h-16 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center mx-auto text-xl font-bold">B</div>
               <p className="font-bold">Blockchain</p>
             </motion.div>
           </div>

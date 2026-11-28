@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
 import {
   Bell,
-  Globe,
-  Menu,
+    Menu,
   Moon,
   ShieldCheck,
   Sun,
@@ -15,14 +16,12 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { shortAddr } from "../lib/config";
-import { useI18n } from "../lib/i18n-context";
 import { useTheme } from "../lib/theme";
 import { useWallet } from "../lib/wallet";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { lang, toggleLang, t } = useI18n();
-  const { theme, toggleTheme } = useTheme();
+    const { theme, toggleTheme } = useTheme();
   const {
     mode,
     address,
@@ -41,13 +40,10 @@ export function Navbar() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [walletError, setWalletError] = useState<string | null>(null);
 
-  const navItems = [
-    { href: "/", label: t.navHome },
-    { href: "/grantor", label: t.navGrantor },
-    { href: "/delegate", label: t.navDelegate },
-    { href: "/verifier", label: t.navVerifier },
-    { href: "/adapters", label: "Adapters" },
-    { href: "/admin", label: t.navAdmin },
+    const navItems = [
+    { href: "/", label: "Home" },
+    { href: "/use-cases", label: "Use Cases" },
+    { href: "/dashboard", label: "Dashboard" },
   ];
 
   const handleMetaMask = async () => {
@@ -72,35 +68,25 @@ export function Navbar() {
       {wrongNetwork && (
         <div className="flex flex-wrap items-center justify-center gap-3 border-b border-amber-300 bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-950 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-100">
           <AlertTriangle className="h-4 w-4" />
-          <span>{t.wrongNetwork}</span>
+          <span>"Wrong Network"</span>
           <button
             type="button"
             onClick={() => void switchOrAddTargetNetwork()}
             className="rounded-lg bg-amber-800 px-3 py-1 text-white hover:bg-amber-900"
           >
-            {t.switchNetwork}
+            "Switch Network"
           </button>
         </div>
       )}
 
-      <header className="sticky top-0 z-40 border-b border-borderc bg-surface/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-borderc bg-canvas/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-ink focus:outline-none"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-600 text-white shadow-sm">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
-              <div className="leading-tight">
-                <div className="font-serif text-base font-bold tracking-tight">
-                  {t.brand}
-                </div>
-                <div className="hidden text-[11px] text-muted sm:block">
-                  {t.tagline}
-                </div>
-              </div>
+              <Image src="/brand/vouch-mark.svg" alt="Vouch" width={36} height={36} className="rounded-xl" />
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
@@ -113,13 +99,18 @@ export function Navbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
-                      active
-                        ? "bg-orange-600/10 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300"
-                        : "text-muted hover:bg-elevated hover:text-ink"
+                    className={`relative rounded-xl px-3 py-2 text-sm font-medium transition ${
+                      active ? "text-orange-700 dark:text-orange-300" : "text-muted hover:text-ink"
                     }`}
                   >
-                    {item.label}
+                    {active && (
+                      <motion.div
+                        layoutId="nav-pill"
+                        className="absolute inset-0 z-[-1] rounded-xl bg-orange-600/10 dark:bg-orange-400/15"
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
                   </Link>
                 );
               })}
@@ -127,17 +118,7 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Language toggle */}
-            <button
-              type="button"
-              onClick={toggleLang}
-              data-testid="lang-toggle"
-              aria-label="Toggle language"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-borderc bg-elevated px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-orange-600"
-            >
-              <Globe className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" />
-              {lang === "en" ? "اردو" : "EN"}
-            </button>
+            
 
             {/* Theme toggle */}
             <button
@@ -195,7 +176,7 @@ export function Navbar() {
                         >
                           <div className="font-semibold text-ink">{toast.title}</div>
                           <div className="mt-0.5 text-muted">
-                            {lang === "ur" ? toast.messageUr : toast.messageEn}
+                            {toast.messageEn}
                           </div>
                         </li>
                       ))}
@@ -225,7 +206,7 @@ export function Navbar() {
                   className="hidden min-h-[38px] items-center gap-1.5 rounded-xl border border-borderc bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-orange-600 sm:inline-flex"
                 >
                   <WalletIcon className="h-3.5 w-3.5" />
-                  {t.connectMetaMask}
+                  "Connect MetaMask"
                 </button>
               )}
             </div>
@@ -247,9 +228,15 @@ export function Navbar() {
           </div>
         )}
 
+        <AnimatePresence>
         {mobileOpen && (
-          <nav className="border-t border-borderc bg-surface px-4 py-3 md:hidden">
-            <div className="flex flex-col gap-1">
+          <motion.nav
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden border-t border-borderc bg-surface md:hidden"
+          >
+            <div className="flex flex-col gap-1 px-4 py-3">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
@@ -261,8 +248,9 @@ export function Navbar() {
                 </Link>
               ))}
             </div>
-          </nav>
+          </motion.nav>
         )}
+        </AnimatePresence>
       </header>
 
       {/* Live Toast Stack */}
@@ -278,7 +266,7 @@ export function Navbar() {
                   {toast.title}
                 </div>
                 <div className="mt-0.5 text-ink">
-                  {lang === "ur" ? toast.messageUr : toast.messageEn}
+                  {toast.messageEn}
                 </div>
               </div>
               <button

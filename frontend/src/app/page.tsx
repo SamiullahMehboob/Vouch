@@ -40,7 +40,7 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* Animated Hero Diagram (Sara -> Bilal -> Clerk -> chain) */}
+      {/* Animated Hero Diagram (Client -> Delegate -> Clerk -> chain) */}
       <section className="flex justify-center">
         <Card className="p-8 w-full max-w-4xl bg-elevated/50">
           <div className="flex justify-between items-center text-center">

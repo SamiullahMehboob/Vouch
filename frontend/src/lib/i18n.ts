@@ -28,7 +28,7 @@ export const REASON_EXPLANATIONS: Record<
     },
   2: {
     code: "REVOKED",
-    en: "This delegation was revoked by the grantor or their guardian.",
+    en: "This delegation was revoked by the client or their guardian.",
     },
   3: {
     code: "EXPIRED",
@@ -93,7 +93,7 @@ export const UI_TEXT = {
     brand: "Vouch",
     tagline: "Revocable, scoped, auditable authority",
     navHome: "Overview",
-    navGrantor: "Grantor",
+    navClient: "Client",
     navDelegate: "Delegate",
     navVerifier: "Verifier Kiosk",
     navAdmin: "Admin",
@@ -109,7 +109,7 @@ export const UI_TEXT = {
     heroTitle: "Delegate exact authority. Revoke in one tap.",
     heroSubtitle:
       "Replace risky shared passwords and static PDFs with cryptographic permissions—who may act on your behalf, for what, up to what limit, and until when.",
-    startGrantor: "Create a Delegation",
+    startClient: "Create a Delegation",
     openKiosk: "Open Verifier Kiosk",
     howItWorksTitle: "How Vouch Works",
     step1Title: "1. Scope & Summarize",

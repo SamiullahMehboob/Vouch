@@ -1,49 +1,28 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { Lang, UI_TEXT } from "./i18n";
+import React, { createContext, useContext } from "react";
+import { UI_TEXT } from "./i18n";
 
 interface I18nContextValue {
-  lang: Lang;
-  dir: "ltr" | "rtl";
-  setLang: (lang: Lang) => void;
+  lang: "en";
+  dir: "ltr";
+  setLang: (lang: "en") => void;
   toggleLang: () => void;
-  t: (typeof UI_TEXT)["en"] | (typeof UI_TEXT)["ur"];
+  t: typeof UI_TEXT.en;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
-
-  useEffect(() => {
-    const saved =
-      typeof window !== "undefined" ? localStorage.getItem("dl_lang") : null;
-    if (saved === "ur" || saved === "en") {
-      setLangState(saved);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
-    }
-    if (typeof window !== "undefined") {
-      localStorage.setItem("dl_lang", lang);
-    }
-  }, [lang]);
-
-  const setLang = (next: Lang) => setLangState(next);
-  const toggleLang = () => setLangState((prev) => (prev === "en" ? "ur" : "en"));
+  const lang = "en";
 
   return (
     <I18nContext.Provider
       value={{
         lang,
-        dir: lang === "ur" ? "rtl" : "ltr",
-        setLang,
-        toggleLang,
+        dir: "ltr",
+        setLang: () => {},
+        toggleLang: () => {},
         t: UI_TEXT[lang],
       }}
     >

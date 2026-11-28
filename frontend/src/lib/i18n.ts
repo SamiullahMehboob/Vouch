@@ -1,108 +1,91 @@
-export type Lang = "en" | "ur";
+export type Lang = "en";
 
 export const STATUS_LABELS: Record<
   number,
-  { en: string; ur: string; tone: "emerald" | "amber" | "crimson" | "slate" | "sky" }
+  { en: string; tone: "emerald" | "amber" | "crimson" | "slate" | "sky" }
 > = {
-  0: { en: "None", ur: "کوئی نہیں", tone: "slate" },
-  1: { en: "Pending Approval", ur: "منظوری کا منتظر", tone: "amber" },
-  2: { en: "Pending Trigger", ur: "ٹرگر کا منتظر", tone: "amber" },
-  3: { en: "Active", ur: "فعال", tone: "emerald" },
-  4: { en: "Not Started", ur: "شروع نہیں ہوا", tone: "sky" },
-  5: { en: "Expired", ur: "مدت ختم", tone: "slate" },
-  6: { en: "Revoked", ur: "منسوخ شدہ", tone: "crimson" },
-  7: { en: "Consumed", ur: "مکمل استعمال شدہ", tone: "slate" },
+  0: { en: "None", tone: "slate" },
+  1: { en: "Pending Approval", tone: "amber" },
+  2: { en: "Pending Trigger", tone: "amber" },
+  3: { en: "Active", tone: "emerald" },
+  4: { en: "Not Started", tone: "sky" },
+  5: { en: "Expired", tone: "slate" },
+  6: { en: "Revoked", tone: "crimson" },
+  7: { en: "Consumed", tone: "slate" },
 };
 
 export const REASON_EXPLANATIONS: Record<
   number,
-  { code: string; en: string; ur: string }
+  { code: string; en: string; }
 > = {
   0: {
     code: "OK",
     en: "All rules, limits, and time windows passed.",
-    ur: "تمام قواعد، حدود اور اوقات درست ہیں۔",
-  },
+    },
   1: {
     code: "NOT_FOUND",
     en: "No delegation exists with this ID.",
-    ur: "اس نمبر کی کوئی تفویض موجود نہیں ہے۔",
-  },
+    },
   2: {
     code: "REVOKED",
     en: "This delegation was revoked by the grantor or their guardian.",
-    ur: "یہ تفویض اجازت دہندہ یا سرپرست نے منسوخ کر دی ہے۔",
-  },
+    },
   3: {
     code: "EXPIRED",
     en: "The delegation's validity end time has passed.",
-    ur: "تفویض کی مقررہ مدت ختم ہو چکی ہے۔",
-  },
+    },
   4: {
     code: "NOT_YET_VALID",
     en: "This delegation has not reached its start time yet.",
-    ur: "یہ تفویض ابھی شروع نہیں ہوئی ہے۔",
-  },
+    },
   5: {
     code: "PENDING_APPROVAL",
     en: "A required co-signer has not approved this delegation yet.",
-    ur: "لازمی شریک دستخط کنندہ کی منظوری ابھی باقی ہے۔",
-  },
+    },
   6: {
     code: "TRIGGER_NOT_FIRED",
     en: "The required conditional oracle trigger has not fired yet.",
-    ur: "مشروط اوریکل ٹرگر ابھی فعال نہیں ہوا ہے۔",
-  },
+    },
   7: {
     code: "WRONG_DELEGATE",
     en: "The presented wallet is not the authorized delegate.",
-    ur: "پیش کردہ والٹ مجاز نمائندہ نہیں ہے۔",
-  },
+    },
   8: {
     code: "WRONG_SCOPE",
     en: "This delegation does not grant permission for the requested action.",
-    ur: "یہ تفویض مطلوبہ عمل کی اجازت نہیں دیتی۔",
-  },
+    },
   9: {
     code: "OVER_LIMIT",
     en: "Requested amount exceeds the per-use limit.",
-    ur: "مطلوبہ مقدار فی استعمال حد سے زیادہ ہے۔",
-  },
+    },
   10: {
     code: "OVER_TOTAL_LIMIT",
     en: "Requested amount exceeds the remaining lifetime total limit.",
-    ur: "مطلوبہ مقدار باقی کل حد سے زیادہ ہے۔",
-  },
+    },
   11: {
     code: "OVER_PERIOD_LIMIT",
     en: "Requested amount exceeds the rolling period budget.",
-    ur: "مطلوبہ مقدار موجودہ دورانیے کے بجٹ سے زیادہ ہے۔",
-  },
+    },
   12: {
     code: "CONSUMED",
     en: "Maximum uses or total budget has already been exhausted.",
-    ur: "استعمال کی زیادہ سے زیادہ تعداد یا کل حد مکمل ہو چکی ہے۔",
-  },
+    },
   13: {
     code: "OUTSIDE_TIME_WINDOW",
     en: "Current day or hour is outside the allowed schedule.",
-    ur: "موجودہ دن یا وقت مقررہ شیڈول سے باہر ہے۔",
-  },
+    },
   14: {
     code: "NOT_IN_ALLOWLIST",
     en: "The reference ID is not in the delegation's approved Merkle allowlist.",
-    ur: "حوالہ نمبر منظور شدہ فہرست میں شامل نہیں ہے۔",
-  },
+    },
   15: {
     code: "PARENT_INVALID",
     en: "A parent delegation in the chain is revoked, expired, or out of budget.",
-    ur: "بنیادی تفویض منسوخ، زائد المیعاد یا حد سے باہر ہے۔",
-  },
+    },
   16: {
     code: "PAUSED",
     en: "The registry contract is temporarily paused by an administrator.",
-    ur: "رجسٹری معاہدہ عارضی طور پر معطل ہے۔",
-  },
+    },
 };
 
 export const UI_TEXT = {
@@ -151,51 +134,5 @@ export const UI_TEXT = {
     viewGraph: "Chain Graph",
     viewHistory: "Event History",
     noItems: "Nothing here yet",
-  },
-  ur: {
-    brand: "ڈیلیگیشن لیجر",
-    tagline: "قابلِ تنسیخ، محدود اور قابلِ تصدیق اختیار",
-    navHome: "جائزہ",
-    navGrantor: "اجازت دہندہ",
-    navDelegate: "نمائندہ",
-    navVerifier: "تصدیقی کیوسک",
-    navAdmin: "ایڈمن",
-    demoMode: "ڈیمو موڈ",
-    demoBanner: "ٹیسٹ والٹ — صرف ڈیمو کے لیے، کوئی حقیقی قدر نہیں",
-    connectMetaMask: "میٹا ماسک جوڑیں",
-    signIn: "سائن ان",
-    signedIn: "سائن ان مکمل",
-    wrongNetwork: "غلط نیٹ ورک",
-    switchNetwork: "نیٹ ورک تبدیل کریں",
-    readToMe: "مجھے پڑھ کر سنائیں",
-    stopReading: "پڑھنا بند کریں",
-    heroTitle: "مخصوص اختیار دیں۔ ایک کلک میں منسوخ کریں۔",
-    heroSubtitle:
-      "غیر محفوظ مشترکہ پاس ورڈز اور جامد کاغذات کی جگہ کرپٹوگرافک اجازت نامے استعمال کریں — کون، کس کام کے لیے، کس حد تک اور کب تک آپ کی نمائندگی کر سکتا ہے۔",
-    startGrantor: "نئی تفویض بنائیں",
-    openKiosk: "تصدیقی کیوسک کھولیں",
-    howItWorksTitle: "ڈیلیگیشن لیجر کیسے کام کرتا ہے",
-    step1Title: "1. دائرہ کار اور خلاصہ",
-    step1Desc: "انڈسٹری ٹیمپلیٹ منتخب کریں، حدود اور اوقات طے کریں، اور دستخط سے پہلے سادہ زبان میں خلاصہ سنیں۔",
-    step2Title: "2. گیس کے بغیر دستخط",
-    step2Desc: "اپنے والٹ سے EIP-712 اجازت پر دستخط کریں۔ ذاتی تفصیلات خفیہ رہتی ہیں؛ صرف قواعد بلاک چین پر محفوظ ہوتے ہیں۔",
-    step3Title: "3. لائیو چیلنج اور فوری تنسیخ",
-    step3Desc: "اسکرین شاٹ دھوکہ روکنے کے لیے 2 منٹ کا لائیو کیو آر چیلنج۔ اجازت دہندہ یا سرپرست فوری منسوخ کر سکتے ہیں۔",
-    chainSplitTitle: "بلاک چین کہاں استعمال ہوتا ہے (اور کہاں نہیں)",
-    onChainLabel: "آن چین (Avalanche Fuji / Hardhat)",
-    offChainLabel: "آف چین خفیہ والٹ",
-    templatesTitle: "انڈسٹری ٹیمپلیٹ سے شروع کریں",
-    useTemplate: "ٹیمپلیٹ استعمال کریں",
-    allowed: "اجازت ہے",
-    notAllowed: "اجازت نہیں ہے",
-    logThisUse: "استعمال درج کریں",
-    revokeNow: "ابھی منسوخ کریں",
-    confirmRevoke: "تنسیخ کی تصدیق کریں",
-    cancel: "منسوخ",
-    exportJson: "JSON برآمد کریں",
-    exportPdf: "PDF برآمد کریں",
-    viewGraph: "چین گراف",
-    viewHistory: "واقعات کی تاریخ",
-    noItems: "ابھی کوئی ریکارڈ موجود نہیں",
   },
 } as const;

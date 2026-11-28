@@ -5,5 +5,12 @@
     "deployBlock": 1,
     "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
     "updatedAt": "2026-11-28T02:57:57.047Z"
+  },
+  "fuji": {
+    "address": "0x4B8eD94B6c105A746c41E672A8AFBb565Af648BB",
+    "chainId": 43113,
+    "deployBlock": 61767037,
+    "deployer": "0x8f9B42A4ac3eCc91B2F67528Bca3802C04FFfE10",
+    "updatedAt": "2026-11-28T13:51:32.674Z"
   }
 }

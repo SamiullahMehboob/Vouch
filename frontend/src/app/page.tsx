@@ -43,11 +43,11 @@ export default function LandingPage() {
         <Card className="p-8 w-full max-w-4xl bg-elevated/50">
           <div className="flex justify-between items-center text-center">
             <motion.div className="space-y-2" animate={{ scale: [1, 1.05, 1] }} transition={{ repeat: Infinity, duration: 3 }}>
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto text-2xl">👩</div>
+              <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto text-2xl">👩</div>
               <p className="font-bold">Sara (Owner)</p>
             </motion.div>
-            <motion.div className="flex-1 h-1 bg-blue-500/30 mx-4 relative" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1 }}>
-               <motion.div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-blue-600 rounded-full" animate={{ left: ["0%", "100%"] }} transition={{ repeat: Infinity, duration: 2 }} />
+            <motion.div className="flex-1 h-1 bg-orange-500/30 mx-4 relative" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1 }}>
+               <motion.div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-orange-600 rounded-full" animate={{ left: ["0%", "100%"] }} transition={{ repeat: Infinity, duration: 2 }} />
             </motion.div>
             <motion.div className="space-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto text-2xl">🧑</div>
@@ -81,7 +81,7 @@ export default function LandingPage() {
           </ul>
         </Card>
         <Card className="border-green-200 bg-green-50/50 dark:bg-green-900/10">
-          <h3 className="text-xl font-bold mb-4 text-green-700 dark:text-green-400">Delegation Ledger</h3>
+          <h3 className="text-xl font-bold mb-4 text-green-700 dark:text-green-400">Vouch</h3>
           <ul className="space-y-3">
             <li>✅ Cryptographically verified</li>
             <li>✅ Instant QR code scanning</li>
@@ -109,7 +109,7 @@ export default function LandingPage() {
             transition={{ delay: i * 0.1 }}
             className="flex items-center gap-6 bg-surface p-6 rounded-xl border border-borderc shadow-sm"
           >
-            <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl shrink-0">
+            <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-xl shrink-0">
               {i + 1}
             </div>
             <div>
@@ -141,8 +141,8 @@ export default function LandingPage() {
                 <li>• EIP-712 Signature</li>
               </ul>
             </div>
-            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
-              <strong className="block mb-2 text-blue-700 dark:text-blue-300">On-chain (Avalanche)</strong>
+            <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg border border-orange-200 dark:border-orange-700">
+              <strong className="block mb-2 text-orange-600 dark:text-orange-300">On-chain (Avalanche)</strong>
               <ul>
                 <li>• Revocation status</li>
                 <li>• Usage counters</li>

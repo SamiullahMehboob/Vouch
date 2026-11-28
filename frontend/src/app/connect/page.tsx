@@ -104,7 +104,7 @@ export default function ConnectPage() {
           <div>
             <h4 className="font-bold text-amber-800 dark:text-amber-400">Need Testnet AVAX?</h4>
             <p className="text-sm text-amber-700 dark:text-amber-500 mb-2">You need a small amount of AVAX to revoke delegations on-chain.</p>
-            <a href="https://core.app/tools/testnet-faucet/?subnet=c&token=c" target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline font-bold">
+            <a href="https://core.app/tools/testnet-faucet/?subnet=c&token=c" target="_blank" rel="noopener noreferrer" className="text-sm text-orange-600 hover:underline font-bold">
               Get free AVAX from official faucet &rarr;
             </a>
           </div>

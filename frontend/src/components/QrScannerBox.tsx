@@ -45,7 +45,7 @@ export function QrScannerBox({
             setCameraError(null);
             setShowCamera((v) => !v);
           }}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-borderc bg-elevated px-3 py-1 text-xs font-medium text-ink transition hover:border-teal-500"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-borderc bg-elevated px-3 py-1 text-xs font-medium text-ink transition hover:border-orange-500"
         >
           {showCamera ? (
             <>
@@ -93,12 +93,12 @@ export function QrScannerBox({
           placeholder={placeholder}
           aria-label={label}
           data-testid={inputTestId}
-          className="min-h-[44px] flex-1 rounded-xl border border-borderc bg-canvas px-3.5 py-2 text-sm text-ink placeholder:text-muted focus:border-teal-600 focus:outline-none"
+          className="min-h-[44px] flex-1 rounded-xl border border-borderc bg-canvas px-3.5 py-2 text-sm text-ink placeholder:text-muted focus:border-orange-600 focus:outline-none"
         />
         <button
           type="submit"
           data-testid={submitTestId}
-          className="min-h-[44px] rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-800"
+          className="min-h-[44px] rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700"
         >
           Load
         </button>

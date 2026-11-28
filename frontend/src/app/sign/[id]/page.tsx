@@ -103,17 +103,17 @@ export default function SignChallengePage() {
         </p>
 
         {challenge && (
-          <div className="mt-6 space-y-4 rounded-2xl border border-teal-200 bg-teal-50/50 p-4 dark:border-teal-800 dark:bg-teal-950/30">
-            <div className="flex justify-between border-b border-teal-200 pb-3 dark:border-teal-800/60">
-              <span className="text-xs font-semibold text-teal-800 dark:text-teal-300">Delegation ID</span>
+          <div className="mt-6 space-y-4 rounded-2xl border border-orange-200 bg-orange-50/50 p-4 dark:border-orange-700 dark:bg-orange-950/30">
+            <div className="flex justify-between border-b border-orange-200 pb-3 dark:border-orange-700/60">
+              <span className="text-xs font-semibold text-orange-700 dark:text-orange-300">Delegation ID</span>
               <span className="text-sm font-mono text-ink">{challenge.delegationId || "Hidden"}</span>
             </div>
-            <div className="flex justify-between border-b border-teal-200 pb-3 dark:border-teal-800/60">
-              <span className="text-xs font-semibold text-teal-800 dark:text-teal-300">Scope</span>
+            <div className="flex justify-between border-b border-orange-200 pb-3 dark:border-orange-700/60">
+              <span className="text-xs font-semibold text-orange-700 dark:text-orange-300">Scope</span>
               <span className="text-sm font-medium text-ink">{challenge.scopeId || "Hidden"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-xs font-semibold text-teal-800 dark:text-teal-300">Amount</span>
+              <span className="text-xs font-semibold text-orange-700 dark:text-orange-300">Amount</span>
               <span className="text-sm font-medium text-ink">{challenge.amount || "0"}</span>
             </div>
           </div>
@@ -149,7 +149,7 @@ export default function SignChallengePage() {
                       setCopied(true);
                       setTimeout(() => setCopied(false), 2000);
                     }}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white hover:bg-teal-800"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-white hover:bg-orange-700"
                   >
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </button>
@@ -161,7 +161,7 @@ export default function SignChallengePage() {
             {mode === "none" || !address ? (
               <button
                 onClick={() => void connectMetaMask()}
-                className="w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-800"
+                className="w-full rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
               >
                 Connect Wallet to Sign
               </button>
@@ -169,7 +169,7 @@ export default function SignChallengePage() {
               <button
                 onClick={handleSign}
                 disabled={signing || challenge?.status === "EXPIRED"}
-                className="w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-70"
+                className="w-full rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:opacity-70"
               >
                 {signing ? "Signing..." : "Sign with MetaMask"}
               </button>

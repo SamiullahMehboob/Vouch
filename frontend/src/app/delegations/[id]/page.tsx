@@ -20,11 +20,11 @@ export default function DelegationDetails() {
     if (!jwt || !id) return;
     Promise.all([
       apiFetch<any>(`/api/delegations/${id}`, { token: jwt }),
-      apiFetch<any[]>(`/api/delegations/${id}/chain`, { token: jwt }).catch(() => [])
+      apiFetch<any>(`/api/delegations/${id}/chain`, { token: jwt }).catch(() => [])
     ])
       .then(([del, ch]) => {
         setDelegation(del);
-        setChain(ch);
+        setChain(ch?.chain || (Array.isArray(ch) ? ch : []));
         setIsRevoked(del.status === "revoked");
       })
       .catch(console.error)

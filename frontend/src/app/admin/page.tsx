@@ -340,7 +340,7 @@ export default function AdminPage() {
           </label>
           <button
             type="submit"
-            className="min-h-[40px] w-full rounded-xl bg-teal-700 text-xs font-bold text-white hover:bg-teal-800"
+            className="min-h-[40px] w-full rounded-xl bg-orange-600 text-xs font-bold text-white hover:bg-orange-700"
           >
             Register Scope On-Chain
           </button>
@@ -348,7 +348,7 @@ export default function AdminPage() {
 
         <div className="space-y-3 rounded-3xl border border-borderc bg-surface p-5">
           <div className="flex items-center gap-2 font-serif text-lg font-bold text-ink">
-            <Shield className="h-4 w-4 text-teal-700" />
+            <Shield className="h-4 w-4 text-orange-600" />
             Verifier Role Management
           </div>
           <input
@@ -362,7 +362,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => void handleRoleToggle(true)}
-              className="min-h-[40px] flex-1 rounded-xl bg-teal-700 text-xs font-bold text-white"
+              className="min-h-[40px] flex-1 rounded-xl bg-orange-600 text-xs font-bold text-white"
             >
               Grant Role
             </button>
@@ -381,7 +381,7 @@ export default function AdminPage() {
           className="space-y-3 rounded-3xl border border-borderc bg-surface p-5"
         >
           <div className="flex items-center gap-2 font-serif text-lg font-bold text-ink">
-            <BadgeCheck className="h-4 w-4 text-teal-700" />
+            <BadgeCheck className="h-4 w-4 text-orange-600" />
             Attest Identity Badge
           </div>
           <input
@@ -420,7 +420,7 @@ export default function AdminPage() {
           </div>
           <button
             type="submit"
-            className="min-h-[40px] w-full rounded-xl bg-teal-700 text-xs font-bold text-white"
+            className="min-h-[40px] w-full rounded-xl bg-orange-600 text-xs font-bold text-white"
           >
             Save Badge
           </button>

@@ -25,9 +25,22 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Delegation Ledger — Revocable, Scoped Authority",
-  description:
-    "Who may act on whose behalf, for what, up to what limit, until when.",
+  title: "Vouch",
+  description: "Revocable delegation on Avalanche Fuji",
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/brand/favicon.ico", sizes: "any" },
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/brand/apple-touch-icon.png",
+  },
+  openGraph: {
+    images: ["/brand/og-image.png"],
+  },
+  twitter: {
+    images: ["/brand/og-image.png"],
+  },
 };
 
 export default function RootLayout({

@@ -107,7 +107,7 @@ export const REASON_EXPLANATIONS: Record<
 
 export const UI_TEXT = {
   en: {
-    brand: "Delegation Ledger",
+    brand: "Vouch",
     tagline: "Revocable, scoped, auditable authority",
     navHome: "Overview",
     navGrantor: "Grantor",
@@ -128,7 +128,7 @@ export const UI_TEXT = {
       "Replace risky shared passwords and static PDFs with cryptographic permissions—who may act on your behalf, for what, up to what limit, and until when.",
     startGrantor: "Create a Delegation",
     openKiosk: "Open Verifier Kiosk",
-    howItWorksTitle: "How Delegation Ledger Works",
+    howItWorksTitle: "How Vouch Works",
     step1Title: "1. Scope & Summarize",
     step1Desc: "Pick an industry template, set numeric limits, time windows, or reference allowlists, and hear a plain-language summary before signing.",
     step2Title: "2. Sign Once, Gasless",

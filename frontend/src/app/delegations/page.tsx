@@ -13,8 +13,14 @@ export default function DelegationsList() {
 
   useEffect(() => {
     if (!jwt) return;
-    apiFetch<any[]>("/api/delegations", { token: jwt })
-      .then(res => setDelegations(res))
+    apiFetch<{ delegations: any[] }>("/api/delegations", { token: jwt })
+      .then(res => {
+        if (res && Array.isArray(res.delegations)) {
+          setDelegations(res.delegations);
+        } else if (Array.isArray(res)) {
+          setDelegations(res);
+        }
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [jwt]);
@@ -50,7 +56,7 @@ export default function DelegationsList() {
         <div className="grid gap-4">
           {filtered.map(d => (
             <Link key={d.id} href={`/delegations/${d.id}`}>
-              <Card className="hover:border-blue-500 transition-colors flex justify-between items-center">
+              <Card className="hover:border-orange-500 transition-colors flex justify-between items-center">
                 <div>
                   <h3 className="font-bold text-lg">{d.scopeName}</h3>
                   <p className="text-sm text-muted">

@@ -233,55 +233,55 @@
   },
   "scopes": {
     "COLLECT_PARCEL": {
-      "id": "0x10c30c3428593712c58283199e52adcf610ed5e25043af17aa5b6f396aa523dc",
+      "id": "0x292f9b69de5d39e64d9aeadd03738bd8d8c95b54cfa405958086e9bbffd6ab15",
       "requiresLimit": false,
       "oneTimeUse": true,
       "allowSubDelegation": false
     },
     "COLLECT_DOCUMENT": {
-      "id": "0x39f7c1d71dc4f7523a72df89d39b763045a5e341362e9fde818837d8bdbff5f9",
+      "id": "0xf782f505820cb9abf31fa90bb4f250c7245eade5586ebad54f22cde785c1ba73",
       "requiresLimit": false,
       "oneTimeUse": true,
       "allowSubDelegation": false
     },
     "APPROVE_PAYMENT": {
-      "id": "0x0223ac3508d1b2f00e1bdffa68b7398aa7cc7e2547f55542cbba9a216e17b133",
+      "id": "0xe713545912198ef335a36fde731806d17b6ad8737501e41a35aa837736f0fd03",
       "requiresLimit": true,
       "oneTimeUse": false,
       "allowSubDelegation": true
     },
     "VIEW_REPORTS": {
-      "id": "0xb00a1dab6ea8037a5812f5d4308e20848d171e11b1bb64177d7db2655544ade0",
+      "id": "0x98bfcb2858fff225d488a048ec9d82ed016474d153925c0955c1017d02364fe3",
       "requiresLimit": false,
       "oneTimeUse": false,
       "allowSubDelegation": false
     },
     "BOOK_APPOINTMENT": {
-      "id": "0xcad8155691272795d6882a0a9e7ce3e407ba7c4bedd96d45a8873130459a8772",
+      "id": "0x72e766fea3da00aa9113a7229e9cfa726f81098dabd52b49444e521a28f75300",
       "requiresLimit": false,
       "oneTimeUse": false,
       "allowSubDelegation": false
     },
     "APPROVE_TREATMENT": {
-      "id": "0x59d7efbefaf5eb0e81b6259e1bf5cd406f43bdb846501717d65c4e20467cb783",
+      "id": "0xfa0fda5ec181e1bc92b2ffff2d55be3949ec6ec7f30b358c36ecb582f7d58c97",
       "requiresLimit": false,
       "oneTimeUse": false,
       "allowSubDelegation": false
     },
     "GUEST_ACCESS": {
-      "id": "0x27aaa8586a555d211e4d9cec3e920db5cd0210ec9f81db6e287edddb6e6a6144",
+      "id": "0xe580b2543c3c86206f8b8cb6451dc8d6d6d225fe2830d617ddc08f482f2a3a77",
       "requiresLimit": false,
       "oneTimeUse": false,
       "allowSubDelegation": false
     },
     "AI_AGENT_PURCHASE": {
-      "id": "0x2b23e4e70f6591fcfd5a401f34c40e7bf915f9e551518ad7656bbe4153fa664c",
+      "id": "0xbc9440e08eda19b5fb5e04ab2bfb719563844791fc6e436842737a85b337cdb5",
       "requiresLimit": true,
       "oneTimeUse": false,
       "allowSubDelegation": false
     },
     "RENTAL_KEY_HANDOVER": {
-      "id": "0xf94e8d0d7c0225d659a9834d8289c3beed13f4e127a45daf4cb912c2dce29317",
+      "id": "0xd86f71fcbc38ba1b8188a23f97ab4bde4abf13666b2d32eab5064b41aa111bb6",
       "requiresLimit": false,
       "oneTimeUse": false,
       "allowSubDelegation": false

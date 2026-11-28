@@ -32,12 +32,12 @@ export function PlainSummaryCard({
 
   return (
     <div
-      className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/80 dark:bg-teal-950/30"
+      className="rounded-2xl border border-orange-200 bg-orange-50/70 p-4 dark:border-orange-700/80 dark:bg-orange-950/30"
       role="region"
       aria-label={title || "Plain-language summary"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+        <span className="text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">
           {title ??
             (lang === "ur"
               ? "دستخط سے پہلے سادہ خلاصہ"
@@ -65,7 +65,7 @@ export function PlainSummaryCard({
             type="button"
             onClick={handleSpeak}
             aria-label={state === "playing" ? "Pause" : t.readToMe}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-teal-300 bg-white px-3 py-1 text-xs font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 dark:border-teal-700 dark:bg-slate-900 dark:text-teal-200 dark:hover:bg-teal-900/50"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-orange-300 bg-white px-3 py-1 text-xs font-semibold text-orange-900 shadow-sm transition hover:bg-orange-100 dark:border-orange-600 dark:bg-slate-900 dark:text-orange-200 dark:hover:bg-orange-900/50"
           >
             {state === "playing" ? (
               <>

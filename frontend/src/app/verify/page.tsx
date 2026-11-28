@@ -134,7 +134,7 @@ export default function VerifyPage() {
   if (!jwt) {
     return (
       <div className="mx-auto max-w-md rounded-3xl border border-borderc bg-surface p-8 text-center shadow-sm">
-        <ShieldCheck className="mx-auto mb-4 h-12 w-12 text-teal-700 dark:text-teal-400" />
+        <ShieldCheck className="mx-auto mb-4 h-12 w-12 text-orange-600 dark:text-orange-400" />
         <h1 className="font-serif text-2xl font-bold text-ink">Staff Login</h1>
         <p className="mt-2 text-sm text-muted">
           Connect and sign in with your staff wallet to verify delegations.
@@ -143,14 +143,14 @@ export default function VerifyPage() {
           {mode === "none" || !address ? (
             <button
               onClick={() => void connectMetaMask()}
-              className="w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-800"
+              className="w-full rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
             >
               Connect Wallet
             </button>
           ) : (
             <button
               onClick={() => void signInWithWallet()}
-              className="w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-800"
+              className="w-full rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
             >
               Sign In to Verify
             </button>
@@ -164,8 +164,8 @@ export default function VerifyPage() {
     <div className="mx-auto max-w-md space-y-6">
       <div className="rounded-3xl border border-borderc bg-surface p-6 shadow-sm sm:p-8">
         <div className="mb-6 flex items-center gap-3 border-b border-borderc pb-6">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-950/50">
-            <UserCheck className="h-6 w-6 text-teal-700 dark:text-teal-400" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 dark:bg-orange-950/50">
+            <UserCheck className="h-6 w-6 text-orange-600 dark:text-orange-400" />
           </div>
           <div>
             <h1 className="font-serif text-xl font-bold text-ink">Verify Delegation</h1>
@@ -183,7 +183,7 @@ export default function VerifyPage() {
                 value={delegationId}
                 onBlur={handleFetchDelegation}
                 onChange={(e) => setDelegationId(e.target.value)}
-                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-orange-500 focus:outline-none"
                 placeholder="e.g. 42"
               />
             </div>
@@ -194,7 +194,7 @@ export default function VerifyPage() {
                 required
                 value={scopeId}
                 onChange={(e) => setScopeId(e.target.value)}
-                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-orange-500 focus:outline-none"
                 placeholder="0x..."
               />
             </div>
@@ -204,7 +204,7 @@ export default function VerifyPage() {
                 type="text"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-orange-500 focus:outline-none"
                 placeholder="e.g. 500"
               />
             </div>
@@ -214,7 +214,7 @@ export default function VerifyPage() {
                 type="text"
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
-                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-teal-500 focus:outline-none"
+                className="w-full rounded-xl border border-borderc bg-elevated px-4 py-2.5 text-sm text-ink focus:border-orange-500 focus:outline-none"
                 placeholder="e.g. TRACK-1001"
               />
             </div>
@@ -229,7 +229,7 @@ export default function VerifyPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-6 w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-70"
+              className="mt-6 w-full rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:opacity-70"
             >
               {loading ? "Generating Challenge..." : "Start Verification"}
             </button>
@@ -283,7 +283,7 @@ export default function VerifyPage() {
                 <Link
                   href={`/sign/${challengeId}`}
                   target="_blank"
-                  className="mt-2 block break-all rounded-xl border border-borderc bg-elevated p-3 font-mono text-xs text-teal-700 dark:text-teal-400"
+                  className="mt-2 block break-all rounded-xl border border-borderc bg-elevated p-3 font-mono text-xs text-orange-600 dark:text-orange-400"
                 >
                   {typeof window !== "undefined" ? window.location.origin : ""}/sign/{challengeId}
                 </Link>

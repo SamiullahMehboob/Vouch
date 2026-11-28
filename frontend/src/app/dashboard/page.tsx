@@ -19,8 +19,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!jwt) return;
-    apiFetch<Delegation[]>("/api/delegations", { token: jwt })
-      .then(res => setDelegations(res))
+    apiFetch<{ delegations: Delegation[] }>("/api/delegations", { token: jwt })
+      .then(res => {
+        if (res && Array.isArray(res.delegations)) {
+          setDelegations(res.delegations);
+        } else if (Array.isArray(res)) {
+          setDelegations(res as unknown as Delegation[]);
+        }
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [jwt]);
@@ -45,7 +51,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-3 gap-6">
         <Card className="flex flex-col items-center justify-center p-8">
           <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Granted</h3>
-          {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-blue-600">{granted.length}</div>}
+          {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-orange-600">{granted.length}</div>}
         </Card>
         <Card className="flex flex-col items-center justify-center p-8">
           <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Received</h3>
@@ -61,7 +67,7 @@ export default function Dashboard() {
         <Card>
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-xl font-bold">Recent Activity</h2>
-            <Link href="/delegations" className="text-sm text-blue-600 hover:underline">View All</Link>
+            <Link href="/delegations" className="text-sm text-orange-600 hover:underline">View All</Link>
           </div>
           {loading ? (
             <div className="space-y-4"><Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" /></div>
@@ -84,7 +90,7 @@ export default function Dashboard() {
           )}
         </Card>
         
-        <Card className="bg-blue-50/50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800">
+        <Card className="bg-orange-50/50 dark:bg-orange-900/10 border-orange-200 dark:border-orange-700">
           <h2 className="text-xl font-bold mb-4">Quick Actions</h2>
           <div className="space-y-3">
             <Link href="/delegations/new">

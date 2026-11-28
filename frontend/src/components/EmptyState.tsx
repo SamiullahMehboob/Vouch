@@ -19,7 +19,7 @@ export function EmptyState({
         viewBox="0 0 64 64"
         fill="none"
         aria-hidden="true"
-        className="mb-4 text-teal-700/70 dark:text-teal-400/70"
+        className="mb-4 text-orange-600/70 dark:text-orange-400/70"
       >
         <rect
           x="10"

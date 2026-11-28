@@ -90,12 +90,12 @@ export default function NewDelegationWizard() {
               <div className="space-y-6">
                 <h2 className="text-xl font-bold">1. Choose a Template</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <Card className="cursor-pointer hover:border-blue-500 border-2" onClick={() => handleSelectTemplate({ scopeName: "CUSTOM", defaults: { maxUses: 0, limitPerUse: "0", validitySeconds: 2592000 }})}>
+                  <Card className="cursor-pointer hover:border-orange-500 border-2" onClick={() => handleSelectTemplate({ scopeName: "CUSTOM", defaults: { maxUses: 0, limitPerUse: "0", validitySeconds: 2592000 }})}>
                     <h3 className="font-bold">Start from scratch</h3>
                     <p className="text-sm text-muted">Define custom rules</p>
                   </Card>
                   {templatesData.slice(0, 3).map((tpl: any) => (
-                    <Card key={tpl.id} className="cursor-pointer hover:border-blue-500 border-2" onClick={() => handleSelectTemplate(tpl)}>
+                    <Card key={tpl.id} className="cursor-pointer hover:border-orange-500 border-2" onClick={() => handleSelectTemplate(tpl)}>
                       <h3 className="font-bold">{tpl.nameEn}</h3>
                       <p className="text-sm text-muted">{tpl.descriptionEn}</p>
                     </Card>

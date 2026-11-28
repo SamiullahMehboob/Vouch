@@ -19,7 +19,7 @@ const TONE_CLASSES: Record<string, string> = {
 export function StatusBadge({ status }: { status: number }) {
   const { lang } = useI18n();
   const meta = STATUS_LABELS[status] ?? STATUS_LABELS[0];
-  const label = lang === "ur" ? meta.ur : meta.en;
+  const label = meta.en;
 
   return (
     <span

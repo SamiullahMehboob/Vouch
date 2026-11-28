@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { QrCode, ShieldCheck, UserCheck, AlertCircle, RefreshCw, XCircle } from "lucide-react";
-import { apiFetch } from "../../lib/api";
-import { useWallet } from "../../lib/wallet";
+import { apiFetch } from "../../../lib/api";
+import { useWallet } from "../../../lib/wallet";
 import { refHash } from "@dl/shared";
 import Link from "next/link";
 

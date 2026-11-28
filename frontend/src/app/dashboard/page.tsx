@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useWallet } from "../../lib/wallet";
 import { apiFetch } from "../../lib/api";
 import { Button, Card, Badge, Skeleton } from "../../components/ui";
+import { useRouter } from "next/navigation";
 
 interface Delegation {
   id: number;
@@ -16,6 +17,7 @@ export default function Dashboard() {
   const { address, jwt } = useWallet();
   const [delegations, setDelegations] = useState<Delegation[]>([]);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     if (!jwt) return;
@@ -27,7 +29,10 @@ export default function Dashboard() {
           setDelegations(res as unknown as Delegation[]);
         }
       })
-      .catch(console.error)
+      .catch((err) => {
+          console.error(err);
+          setDelegations([]);
+      })
       .finally(() => setLoading(false));
   }, [jwt]);
 
@@ -35,25 +40,28 @@ export default function Dashboard() {
     return <div className="p-8 text-center">Please connect and sign in first.</div>;
   }
 
-  const granted = delegations.filter(d => d.delegator.toLowerCase() === address?.toLowerCase());
-  const received = delegations.filter(d => d.delegate.toLowerCase() === address?.toLowerCase());
-  const pending = delegations.filter(d => d.status === "pending");
+  // safely fall back to empty array if filter is called on not an array
+  const safeDelegations = Array.isArray(delegations) ? delegations : [];
+
+  const granted = safeDelegations.filter(d => d.delegator.toLowerCase() === address?.toLowerCase());
+  const received = safeDelegations.filter(d => d.delegate.toLowerCase() === address?.toLowerCase());
+  const pending = safeDelegations.filter(d => d.status === "pending");
 
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-serif font-bold">Dashboard</h1>
-        <Link href="/delegations/new">
+        <Link href="/dashboard/create">
           <Button>+ New Delegation</Button>
         </Link>
       </div>
 
       <div className="grid grid-cols-3 gap-6">
-        <Card className="flex flex-col items-center justify-center p-8">
+        <Card className="flex flex-col items-center justify-center p-8 cursor-pointer hover:border-orange-500 transition-colors" onClick={() => router.push('/dashboard/given')}>
           <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Granted</h3>
           {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-orange-600">{granted.length}</div>}
         </Card>
-        <Card className="flex flex-col items-center justify-center p-8">
+        <Card className="flex flex-col items-center justify-center p-8 cursor-pointer hover:border-green-500 transition-colors" onClick={() => router.push('/dashboard/received')}>
           <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Received</h3>
           {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-green-600">{received.length}</div>}
         </Card>
@@ -67,15 +75,15 @@ export default function Dashboard() {
         <Card>
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-xl font-bold">Recent Activity</h2>
-            <Link href="/delegations" className="text-sm text-orange-600 hover:underline">View All</Link>
+            <Link href="/dashboard/activity" className="text-sm text-orange-600 hover:underline">View All</Link>
           </div>
           {loading ? (
             <div className="space-y-4"><Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" /></div>
-          ) : delegations.length === 0 ? (
+          ) : safeDelegations.length === 0 ? (
             <p className="text-muted text-center py-8">No recent activity.</p>
           ) : (
             <ul className="space-y-4">
-              {delegations.slice(0, 5).map(d => (
+              {safeDelegations.slice(0, 5).map(d => (
                 <li key={d.id} className="flex justify-between items-center p-4 bg-elevated rounded-lg">
                   <div>
                     <span className="font-mono text-sm block">#{d.id}</span>
@@ -93,13 +101,10 @@ export default function Dashboard() {
         <Card className="bg-orange-50/50 dark:bg-orange-900/10 border-orange-200 dark:border-orange-700">
           <h2 className="text-xl font-bold mb-4">Quick Actions</h2>
           <div className="space-y-3">
-            <Link href="/delegations/new">
+            <Link href="/dashboard/create">
               <Button variant="secondary" className="w-full justify-start">📝 Draft a new delegation</Button>
             </Link>
-            <Link href="/templates">
-              <Button variant="secondary" className="w-full justify-start">📚 Browse templates</Button>
-            </Link>
-            <Link href="/verify">
+            <Link href="/dashboard/verify">
               <Button variant="secondary" className="w-full justify-start">🔍 Verify a delegation</Button>
             </Link>
           </div>

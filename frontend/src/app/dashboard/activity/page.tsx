@@ -1,9 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useWallet } from "../../lib/wallet";
-import { apiFetch } from "../../lib/api";
-import { Button, Card, Badge, Skeleton } from "../../components/ui";
+import { useWallet } from "../../../lib/wallet";
+import { apiFetch } from "../../../lib/api";
+import { Button, Card, Badge, Skeleton } from "../../../components/ui";
 
 export default function DelegationsList() {
   const { address, jwt } = useWallet();

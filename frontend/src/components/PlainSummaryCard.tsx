@@ -39,9 +39,7 @@ export function PlainSummaryCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">
           {title ??
-            (lang === "ur"
-              ? "دستخط سے پہلے سادہ خلاصہ"
-              : "Plain-Language Summary (Before Signing)")}
+            "Plain-Language Summary (Before Signing)"}
         </span>
         <div className="flex items-center gap-2">
           {state === "error" && errorMsg && (

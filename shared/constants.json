@@ -1,0 +1,290 @@
+{
+  "reasonCodes": {
+    "OK": 0,
+    "NOT_FOUND": 1,
+    "REVOKED": 2,
+    "EXPIRED": 3,
+    "NOT_YET_VALID": 4,
+    "PENDING_APPROVAL": 5,
+    "TRIGGER_NOT_FIRED": 6,
+    "WRONG_DELEGATE": 7,
+    "WRONG_SCOPE": 8,
+    "OVER_LIMIT": 9,
+    "OVER_TOTAL_LIMIT": 10,
+    "OVER_PERIOD_LIMIT": 11,
+    "CONSUMED": 12,
+    "OUTSIDE_TIME_WINDOW": 13,
+    "NOT_IN_ALLOWLIST": 14,
+    "PARENT_INVALID": 15,
+    "PAUSED": 16
+  },
+  "statuses": {
+    "NONE": 0,
+    "PENDING_APPROVAL": 1,
+    "PENDING_TRIGGER": 2,
+    "ACTIVE": 3,
+    "NOT_STARTED": 4,
+    "EXPIRED": 5,
+    "REVOKED": 6,
+    "CONSUMED": 7
+  },
+  "eip712": {
+    "domain": {
+      "name": "DelegationRegistry",
+      "version": "1"
+    },
+    "primaryTypes": {
+      "create": "CreateDelegation",
+      "revoke": "RevokeDelegation"
+    },
+    "typeStrings": {
+      "DelegationParams": "DelegationParams(address delegate,bytes32 scopeId,uint256 parentId,uint64 validFrom,uint64 validUntil,uint32 maxUses,uint256 limitPerUse,uint256 totalLimit,bytes32 detailsHash,bool canSubDelegate,bytes32 allowlistRoot,address coSigner,address triggerOracle,uint64 periodSeconds,uint256 periodLimit,uint8 allowedDaysMask,uint16 startMinute,uint16 endMinute,int16 utcOffsetMinutes)",
+      "CreateDelegation": "CreateDelegation(DelegationParams params,address grantor,uint256 nonce,uint256 deadline)DelegationParams(address delegate,bytes32 scopeId,uint256 parentId,uint64 validFrom,uint64 validUntil,uint32 maxUses,uint256 limitPerUse,uint256 totalLimit,bytes32 detailsHash,bool canSubDelegate,bytes32 allowlistRoot,address coSigner,address triggerOracle,uint64 periodSeconds,uint256 periodLimit,uint8 allowedDaysMask,uint16 startMinute,uint16 endMinute,int16 utcOffsetMinutes)",
+      "RevokeDelegation": "RevokeDelegation(uint256 id,uint256 nonce,uint256 deadline)"
+    },
+    "types": {
+      "CreateDelegation": [
+        {
+          "name": "params",
+          "type": "DelegationParams"
+        },
+        {
+          "name": "grantor",
+          "type": "address"
+        },
+        {
+          "name": "nonce",
+          "type": "uint256"
+        },
+        {
+          "name": "deadline",
+          "type": "uint256"
+        }
+      ],
+      "DelegationParams": [
+        {
+          "name": "delegate",
+          "type": "address"
+        },
+        {
+          "name": "scopeId",
+          "type": "bytes32"
+        },
+        {
+          "name": "parentId",
+          "type": "uint256"
+        },
+        {
+          "name": "validFrom",
+          "type": "uint64"
+        },
+        {
+          "name": "validUntil",
+          "type": "uint64"
+        },
+        {
+          "name": "maxUses",
+          "type": "uint32"
+        },
+        {
+          "name": "limitPerUse",
+          "type": "uint256"
+        },
+        {
+          "name": "totalLimit",
+          "type": "uint256"
+        },
+        {
+          "name": "detailsHash",
+          "type": "bytes32"
+        },
+        {
+          "name": "canSubDelegate",
+          "type": "bool"
+        },
+        {
+          "name": "allowlistRoot",
+          "type": "bytes32"
+        },
+        {
+          "name": "coSigner",
+          "type": "address"
+        },
+        {
+          "name": "triggerOracle",
+          "type": "address"
+        },
+        {
+          "name": "periodSeconds",
+          "type": "uint64"
+        },
+        {
+          "name": "periodLimit",
+          "type": "uint256"
+        },
+        {
+          "name": "allowedDaysMask",
+          "type": "uint8"
+        },
+        {
+          "name": "startMinute",
+          "type": "uint16"
+        },
+        {
+          "name": "endMinute",
+          "type": "uint16"
+        },
+        {
+          "name": "utcOffsetMinutes",
+          "type": "int16"
+        }
+      ],
+      "RevokeDelegation": [
+        {
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "name": "nonce",
+          "type": "uint256"
+        },
+        {
+          "name": "deadline",
+          "type": "uint256"
+        }
+      ]
+    }
+  },
+  "challengeEip712": {
+    "domain": {
+      "name": "DelegationLedgerChallenge",
+      "version": "1"
+    },
+    "primaryType": "Challenge",
+    "typeString": "Challenge(uint256 delegationId,bytes32 nonce,address verifier,bytes32 scopeId,uint256 amount,bytes32 refHash,uint64 expiresAt)",
+    "types": {
+      "Challenge": [
+        {
+          "name": "delegationId",
+          "type": "uint256"
+        },
+        {
+          "name": "nonce",
+          "type": "bytes32"
+        },
+        {
+          "name": "verifier",
+          "type": "address"
+        },
+        {
+          "name": "scopeId",
+          "type": "bytes32"
+        },
+        {
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "name": "refHash",
+          "type": "bytes32"
+        },
+        {
+          "name": "expiresAt",
+          "type": "uint64"
+        }
+      ]
+    }
+  },
+  "offlineEip712": {
+    "domain": {
+      "name": "DelegationLedgerOffline",
+      "version": "1"
+    },
+    "primaryType": "OfflineAttestation",
+    "typeString": "OfflineAttestation(uint256 delegationId,bytes32 scopeId,uint256 amount,bytes32 refHash,uint64 issuedAt,uint64 expiresAt)",
+    "types": {
+      "OfflineAttestation": [
+        {
+          "name": "delegationId",
+          "type": "uint256"
+        },
+        {
+          "name": "scopeId",
+          "type": "bytes32"
+        },
+        {
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "name": "refHash",
+          "type": "bytes32"
+        },
+        {
+          "name": "issuedAt",
+          "type": "uint64"
+        },
+        {
+          "name": "expiresAt",
+          "type": "uint64"
+        }
+      ]
+    }
+  },
+  "scopes": {
+    "COLLECT_PARCEL": {
+      "id": "0x10c30c3428593712c58283199e52adcf610ed5e25043af17aa5b6f396aa523dc",
+      "requiresLimit": false,
+      "oneTimeUse": true,
+      "allowSubDelegation": false
+    },
+    "COLLECT_DOCUMENT": {
+      "id": "0x39f7c1d71dc4f7523a72df89d39b763045a5e341362e9fde818837d8bdbff5f9",
+      "requiresLimit": false,
+      "oneTimeUse": true,
+      "allowSubDelegation": false
+    },
+    "APPROVE_PAYMENT": {
+      "id": "0x0223ac3508d1b2f00e1bdffa68b7398aa7cc7e2547f55542cbba9a216e17b133",
+      "requiresLimit": true,
+      "oneTimeUse": false,
+      "allowSubDelegation": true
+    },
+    "VIEW_REPORTS": {
+      "id": "0xb00a1dab6ea8037a5812f5d4308e20848d171e11b1bb64177d7db2655544ade0",
+      "requiresLimit": false,
+      "oneTimeUse": false,
+      "allowSubDelegation": false
+    },
+    "BOOK_APPOINTMENT": {
+      "id": "0xcad8155691272795d6882a0a9e7ce3e407ba7c4bedd96d45a8873130459a8772",
+      "requiresLimit": false,
+      "oneTimeUse": false,
+      "allowSubDelegation": false
+    },
+    "APPROVE_TREATMENT": {
+      "id": "0x59d7efbefaf5eb0e81b6259e1bf5cd406f43bdb846501717d65c4e20467cb783",
+      "requiresLimit": false,
+      "oneTimeUse": false,
+      "allowSubDelegation": false
+    },
+    "GUEST_ACCESS": {
+      "id": "0x27aaa8586a555d211e4d9cec3e920db5cd0210ec9f81db6e287edddb6e6a6144",
+      "requiresLimit": false,
+      "oneTimeUse": false,
+      "allowSubDelegation": false
+    },
+    "AI_AGENT_PURCHASE": {
+      "id": "0x2b23e4e70f6591fcfd5a401f34c40e7bf915f9e551518ad7656bbe4153fa664c",
+      "requiresLimit": true,
+      "oneTimeUse": false,
+      "allowSubDelegation": false
+    },
+    "RENTAL_KEY_HANDOVER": {
+      "id": "0xf94e8d0d7c0225d659a9834d8289c3beed13f4e127a45daf4cb912c2dce29317",
+      "requiresLimit": false,
+      "oneTimeUse": false,
+      "allowSubDelegation": false
+    }
+  }
+}

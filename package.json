@@ -1,0 +1,41 @@
+{
+  "name": "delegation-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Delegation Ledger — revocable, scoped, auditable authority-delegation platform",
+  "workspaces": [
+    "contracts",
+    "shared",
+    "backend",
+    "frontend",
+    "sdk",
+    "agent-demo"
+  ],
+  "scripts": {
+    "chain": "npm --workspace=contracts run chain",
+    "deploy:local": "npm --workspace=contracts run deploy:local",
+    "deploy:fuji": "npm --workspace=contracts run deploy:fuji",
+    "test:contracts": "npm --workspace=contracts test",
+    "coverage": "npm --workspace=contracts run coverage",
+    "build:shared": "npm --workspace=@dl/shared run build",
+    "compile": "npm --workspace=contracts run compile",
+    "dev:backend": "npm --workspace=@dl/backend run dev",
+    "test:backend": "npm --workspace=@dl/backend test",
+    "e2e:local": "npm --workspace=@dl/backend run e2e:local",
+    "gen:secrets": "npm --workspace=@dl/backend run gen:secrets",
+    "dev:frontend": "npm --workspace=@dl/frontend run dev",
+    "build:frontend": "npm --workspace=@dl/frontend run build",
+    "test:frontend": "npm --workspace=@dl/frontend test",
+    "e2e:frontend": "npm --workspace=@dl/frontend run e2e",
+    "build:sdk": "npm --workspace=@dl/sdk run build",
+    "test:sdk": "npm --workspace=@dl/sdk test",
+    "agent:demo": "npm --workspace=@dl/agent-demo run start",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "demo:local": "tsx scripts/demo-local.ts",
+    "demo:fuji": "tsx scripts/demo-fuji.ts",
+    "secret-scan": "tsx scripts/secret-scan.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

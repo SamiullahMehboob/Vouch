@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Hardhat & Solidity build artifacts
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/coverage/
+contracts/coverage.json
+contracts/gas-report.txt
+
+# Shared / Backend / SDK / Frontend build output
+shared/dist/
+backend/dist/
+backend/data/
+sdk/dist/
+agent-demo/dist/
+frontend/.next/
+frontend/out/
+frontend/test-results/
+frontend/playwright-report/
+*.sqlite
+*.sqlite-*
+*.tsbuildinfo
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store

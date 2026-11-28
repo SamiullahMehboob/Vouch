@@ -50,7 +50,7 @@ export default function DelegationDetails() {
   if (!delegation) return <div className="p-8 text-center text-red-500">Not found</div>;
 
   const isGranter = delegation.delegator.toLowerCase() === address?.toLowerCase();
-  const verifyUrl = `${window.location.origin}/verify?id=${delegation.id}`;
+  const verifyUrl = `${window.location.origin}/dashboard/verify?id=${delegation.id}`;
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">

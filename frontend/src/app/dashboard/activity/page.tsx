@@ -25,7 +25,16 @@ export default function DelegationsList() {
       .finally(() => setLoading(false));
   }, [jwt]);
 
-  if (!jwt) return <div className="p-8 text-center">Please connect and sign in first.</div>;
+  if (!jwt) {
+    return (
+      <Card className="p-8 text-center space-y-4">
+        <p className="text-muted">Please connect and sign in first.</p>
+        <div className="flex justify-center">
+          <Link href="/connect"><Button>Connect &amp; Sign In</Button></Link>
+        </div>
+      </Card>
+    );
+  }
 
   const filtered = delegations.filter(d => {
     if (filter === "all") return true;
@@ -50,7 +59,7 @@ export default function DelegationsList() {
       ) : filtered.length === 0 ? (
         <Card className="text-center p-12">
           <p className="text-muted mb-4">No delegations found.</p>
-          <Link href="/delegations/new"><Button>Create New</Button></Link>
+          <Link href="/dashboard/create"><Button>Create New</Button></Link>
         </Card>
       ) : (
         <div className="grid gap-4">

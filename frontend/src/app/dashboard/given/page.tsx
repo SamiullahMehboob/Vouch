@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "../../../lib/wallet";
 import { apiFetch } from "../../../lib/api";
-import { Card, Badge, Skeleton } from "../../../components/ui";
+import { Card, Badge, Button, Skeleton } from "../../../components/ui";
 
 interface Delegation {
   id: number;
@@ -24,12 +24,24 @@ export default function GivenDelegations() {
       .then(res => {
         if (res && Array.isArray(res.delegations)) {
           setDelegations(res.delegations.filter(d => d.delegator.toLowerCase() === address?.toLowerCase()));
+        } else if (Array.isArray(res)) {
+          setDelegations((res as unknown as Delegation[]).filter(d => d.delegator.toLowerCase() === address?.toLowerCase()));
         }
       })
+      .catch(console.error)
       .finally(() => setLoading(false));
   }, [jwt, address]);
 
-  if (!jwt) return <div>Please connect to view given delegations.</div>;
+  if (!jwt) {
+    return (
+      <Card className="p-8 text-center space-y-4">
+        <p className="text-muted">Please connect and sign in to view given delegations.</p>
+        <div className="flex justify-center">
+          <Link href="/connect"><Button>Connect &amp; Sign In</Button></Link>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -43,7 +55,7 @@ export default function GivenDelegations() {
       ) : (
         <div className="grid gap-4">
           {delegations.map(d => (
-            <Link key={d.id} href={`/sign/${d.id}`}>
+            <Link key={d.id} href={`/delegations/${d.id}`}>
               <Card className="hover:border-orange-500 transition-colors flex justify-between items-center p-6">
                 <div>
                   <div className="font-bold">ID: {d.id} <span className="text-muted font-normal ml-2">{d.scopeName}</span></div>

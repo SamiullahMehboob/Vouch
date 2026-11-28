@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "../../components/ui";
 
 const STORIES = [
   { id: 1, text: "A CEO travels abroad and delegates document signing authority to the COO." },
@@ -37,7 +39,6 @@ const STORIES = [
 
 export default function UseCasesPage() {
   const [index, setIndex] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const prev = useCallback(() => {
     setIndex((i) => (i === 0 ? STORIES.length - 1 : i - 1));
@@ -51,25 +52,35 @@ export default function UseCasesPage() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") prev();
       if (e.key === "ArrowRight") next();
-      if (e.key === "Escape") setIndex(0);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [prev, next]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] px-4" ref={containerRef}>
-      <h1 className="text-4xl font-serif font-bold mb-12">28 Use Cases</h1>
-      
-      <div className="relative w-full max-w-2xl bg-surface border border-borderc rounded-2xl shadow-xl overflow-hidden" tabIndex={0} autoFocus>
-        <div className="flex justify-between items-center px-4 py-3 border-b border-borderc bg-elevated">
-          <div className="text-sm font-bold text-muted">Use Case {index + 1} of {STORIES.length}</div>
-          <button className="text-muted hover:text-ink transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+    <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 py-8">
+      <h1 className="text-4xl font-serif font-bold mb-4 text-center">28 Real-World Use Cases</h1>
+      <p className="text-muted mb-10 text-center max-w-xl">
+        Explore how revocable, scoped authority works in everyday life.
+      </p>
+
+      <div
+        className="relative w-full max-w-2xl bg-surface border border-borderc rounded-2xl shadow-xl overflow-hidden focus:outline-none focus:ring-2 focus:ring-orange-500"
+        tabIndex={0}
+      >
+        <div className="flex justify-between items-center px-5 py-3.5 border-b border-borderc bg-elevated">
+          <div className="text-sm font-bold text-muted">
+            Use Case {index + 1} of {STORIES.length}
+          </div>
+          <Link
+            href="/dashboard/create"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline"
+          >
+            Create Delegation <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-        
-        <div className="p-12 min-h-[250px] flex items-center justify-center text-center relative">
+
+        <div className="p-8 sm:p-12 min-h-[220px] flex items-center justify-center text-center relative overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={index}
@@ -77,31 +88,33 @@ export default function UseCasesPage() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.2 }}
-              className="text-2xl font-serif"
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -50) next();
+                else if (info.offset.x > 50) prev();
+              }}
+              className="text-xl sm:text-2xl font-serif text-ink cursor-grab active:cursor-grabbing select-none"
             >
               {STORIES[index].text}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        <div className="flex justify-between p-4 bg-elevated border-t border-borderc">
-          <button 
-            onClick={prev}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-borderc bg-canvas hover:border-orange-500 transition-colors"
-          >
-            <ChevronLeft className="w-5 h-5" /> Prev
-          </button>
-          
-          <button 
-            onClick={next}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-borderc bg-canvas hover:border-orange-500 transition-colors"
-          >
-            Next <ChevronRight className="w-5 h-5" />
-          </button>
+        <div className="flex justify-between items-center p-4 bg-elevated border-t border-borderc">
+          <Button variant="secondary" onClick={prev} aria-label="Previous use case">
+            <ChevronLeft className="w-4 h-4" /> Prev
+          </Button>
+          <div className="text-xs font-mono text-muted">
+            {index + 1} / {STORIES.length}
+          </div>
+          <Button variant="secondary" onClick={next} aria-label="Next use case">
+            Next <ChevronRight className="w-4 h-4" />
+          </Button>
         </div>
       </div>
-      
-      <p className="mt-8 text-sm text-muted">Use ← and → arrow keys to navigate</p>
+
+      <p className="mt-6 text-sm text-muted">Swipe or use ← and → arrow keys to navigate</p>
     </div>
   );
 }

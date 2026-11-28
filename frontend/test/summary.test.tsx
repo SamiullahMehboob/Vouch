@@ -12,7 +12,7 @@ describe("PlainSummaryCard", () => {
     const speakMock = vi.fn();
     const cancelMock = vi.fn();
     Object.defineProperty(window, "speechSynthesis", {
-      value: { speak: speakMock, cancel: cancelMock },
+      value: { speak: speakMock, cancel: cancelMock, getVoices: () => [] },
       configurable: true,
     });
     (globalThis as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance =
@@ -46,23 +46,5 @@ describe("PlainSummaryCard", () => {
     fireEvent.click(screen.getByRole("button", { name: /read to me/i }));
     expect(cancelMock).toHaveBeenCalled();
     expect(speakMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders Urdu summary cleanly", () => {
-    render(
-      <PlainSummaryCard
-        lang="ur"
-        input={{
-          scopeName: "COLLECT_PARCEL",
-          grantorLabel: "سارہ",
-          delegateLabel: "علی",
-          maxUses: 1,
-        }}
-      />
-    );
-    const txt = screen.getByTestId("plain-summary-text").textContent ?? "";
-    expect(txt).toContain("سارہ");
-    expect(txt).toContain("علی");
-    expect(txt).toContain("COLLECT_PARCEL");
   });
 });

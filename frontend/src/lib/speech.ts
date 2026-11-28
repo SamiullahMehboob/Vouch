@@ -24,6 +24,7 @@ export function useSpeech(options?: SpeechOptions) {
     let pollInterval: NodeJS.Timeout;
 
     const loadVoices = () => {
+      if (typeof synth.getVoices !== "function") return;
       const v = synth.getVoices();
       if (v.length > 0) {
         setVoices(v);
@@ -32,13 +33,13 @@ export function useSpeech(options?: SpeechOptions) {
     };
 
     loadVoices();
-    synth.addEventListener("voiceschanged", loadVoices);
+    synth.addEventListener?.("voiceschanged", loadVoices);
     
     // Fallback polling for browsers where voiceschanged fails
     pollInterval = setInterval(loadVoices, 500);
 
     return () => {
-      synth.removeEventListener("voiceschanged", loadVoices);
+      synth.removeEventListener?.("voiceschanged", loadVoices);
       clearInterval(pollInterval);
     };
   }, []);

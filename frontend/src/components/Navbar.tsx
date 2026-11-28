@@ -68,13 +68,13 @@ export function Navbar() {
       {wrongNetwork && (
         <div className="flex flex-wrap items-center justify-center gap-3 border-b border-amber-300 bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-950 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-100">
           <AlertTriangle className="h-4 w-4" />
-          <span>"Wrong Network"</span>
+          <span>Wrong Network</span>
           <button
             type="button"
             onClick={() => void switchOrAddTargetNetwork()}
             className="rounded-lg bg-amber-800 px-3 py-1 text-white hover:bg-amber-900"
           >
-            "Switch Network"
+            Switch Network
           </button>
         </div>
       )}
@@ -84,9 +84,10 @@ export function Navbar() {
           <div className="flex items-center gap-6">
             <Link
               href="/"
-              className="flex items-center gap-2.5 text-ink focus:outline-none"
+              className="flex items-center gap-2 text-ink focus:outline-none"
             >
               <Image src="/brand/vouch-mark.svg" alt="Vouch" width={36} height={36} className="rounded-xl" />
+              <span className="font-serif text-lg font-bold tracking-tight">Vouch</span>
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
@@ -138,7 +139,10 @@ export function Navbar() {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setNotifOpen((v) => !v)}
+                onClick={() => {
+                  setMobileOpen(false);
+                  setNotifOpen((v) => !v);
+                }}
                 aria-label="Notifications"
                 className="relative inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-borderc bg-elevated text-ink transition hover:border-orange-600"
               >
@@ -206,14 +210,17 @@ export function Navbar() {
                   className="hidden min-h-[38px] items-center gap-1.5 rounded-xl border border-borderc bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-orange-600 sm:inline-flex"
                 >
                   <WalletIcon className="h-3.5 w-3.5" />
-                  "Connect MetaMask"
+                  Connect MetaMask
                 </button>
               )}
             </div>
 
             <button
               type="button"
-              onClick={() => setMobileOpen((v) => !v)}
+              onClick={() => {
+                setNotifOpen(false);
+                setMobileOpen((v) => !v);
+              }}
               aria-label="Toggle menu"
               className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-borderc bg-elevated md:hidden"
             >
@@ -247,6 +254,19 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
+              {!(mode === "metamask" && address) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    void handleMetaMask();
+                  }}
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-orange-600 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+                >
+                  <WalletIcon className="h-4 w-4" />
+                  Connect MetaMask
+                </button>
+              )}
             </div>
           </motion.nav>
         )}

@@ -10,7 +10,7 @@ export function cn(...classes: (string | undefined | null | false)[]) {
 export const Button = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' | 'ghost', isLoading?: boolean }>(
   ({ className, variant = 'primary', isLoading, children, disabled, ...props }, ref) => {
     const variants = {
-      primary: 'bg-orange-600 text-white hover:bg-orange-600',
+      primary: 'bg-orange-600 text-white hover:bg-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
       secondary: 'bg-elevated text-ink hover:bg-borderc',
       danger: 'bg-red-600 text-white hover:bg-red-700',
       ghost: 'bg-transparent text-ink hover:bg-elevated',

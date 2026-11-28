@@ -37,7 +37,7 @@ export default function TemplatesGallery() {
             <p className="text-muted text-sm flex-1">{tpl.descriptionEn}</p>
             <div className="mt-6 pt-4 border-t border-borderc flex justify-between items-center">
               <span className="text-xs text-muted">Max Uses: {tpl.defaults.maxUses || "Unltd"}</span>
-              <Link href={`/delegations/new?template=${tpl.id}`}>
+              <Link href={`/dashboard/create?template=${tpl.id}`}>
                 <Button>Use Template</Button>
               </Link>
             </div>

@@ -8,7 +8,10 @@ const nextConfig: NextConfig = {
       { source: '/grantor', destination: '/dashboard', permanent: true },
       { source: '/delegate', destination: '/dashboard', permanent: true },
       { source: '/admin', destination: '/dashboard', permanent: true },
-      { source: '/verifier', destination: '/dashboard', permanent: true }
+      { source: '/verifier', destination: '/dashboard/verify', permanent: true },
+      { source: '/verify', destination: '/dashboard/verify', permanent: true },
+      { source: '/delegations/new', destination: '/dashboard/create', permanent: true },
+      { source: '/delegations', destination: '/dashboard/activity', permanent: true }
     ];
   },
 };

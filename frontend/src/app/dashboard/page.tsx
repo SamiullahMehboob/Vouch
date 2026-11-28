@@ -37,7 +37,19 @@ export default function Dashboard() {
   }, [jwt]);
 
   if (!jwt) {
-    return <div className="p-8 text-center">Please connect and sign in first.</div>;
+    return (
+      <Card className="p-8 text-center space-y-4">
+        <h2 className="text-xl font-serif font-bold">Connect your wallet</h2>
+        <p className="text-muted text-sm max-w-md mx-auto">
+          Connect MetaMask and sign in to view your delegations, create new ones, and manage activity.
+        </p>
+        <div className="flex justify-center">
+          <Link href="/connect">
+            <Button>Connect &amp; Sign In</Button>
+          </Link>
+        </div>
+      </Card>
+    );
   }
 
   // safely fall back to empty array if filter is called on not an array
@@ -49,14 +61,14 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <h1 className="text-3xl font-serif font-bold">Dashboard</h1>
         <Link href="/dashboard/create">
           <Button>+ New Delegation</Button>
         </Link>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         <Card className="flex flex-col items-center justify-center p-8 cursor-pointer hover:border-orange-500 transition-colors" onClick={() => router.push('/dashboard/given')}>
           <h3 className="text-muted font-bold text-sm uppercase tracking-wider mb-2">Granted</h3>
           {loading ? <Skeleton className="h-10 w-16" /> : <div className="text-4xl font-bold text-orange-600">{granted.length}</div>}

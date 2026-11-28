@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useWallet } from "../../../lib/wallet";
 import { apiFetch } from "../../../lib/api";
@@ -27,7 +28,7 @@ export default function NewDelegationWizard() {
 
   const summaryInput = {
     scopeName: scopeName || "UNKNOWN_SCOPE",
-    grantorLabel: address ? `${address.slice(0,6)}...` : "You",
+    grantorLabel: address ? `${address.slice(0,6)}...` : "The client",
     delegateLabel: delegate ? `${delegate.slice(0,6)}...` : "Delegate",
     maxUses,
     limitPerUse,
@@ -35,6 +36,22 @@ export default function NewDelegationWizard() {
     allowlistCount: allowlist.split(",").filter(a => a.trim()).length,
     allowlistRoot: allowlist.trim() ? "0x123..." : "0x0000000000000000000000000000000000000000000000000000000000000000",
   };
+
+  useEffect(() => {
+    const tplId = new URLSearchParams(window.location.search).get("template");
+    if (tplId) {
+      const found = templatesData.find((t: any) => t.id === tplId);
+      if (found) {
+        setTemplate(found);
+        setScopeName(found.scopeName);
+        setMaxUses(found.defaults.maxUses);
+        setLimitPerUse(found.defaults.limitPerUse);
+        setValidDays(Math.floor(found.defaults.validitySeconds / 86400));
+        setAllowlist(found.defaults.allowlistExample?.join(", ") || "");
+        setStep(1);
+      }
+    }
+  }, []);
 
   const handleNext = () => setStep(s => Math.min(steps.length - 1, s + 1));
   const handleBack = () => setStep(s => Math.max(0, s - 1));
@@ -78,6 +95,17 @@ export default function NewDelegationWizard() {
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-24">
       <h1 className="text-3xl font-serif font-bold text-center">New Delegation</h1>
+
+      {!jwt && (
+        <Card className="border-amber-300 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/30 flex flex-wrap items-center justify-between gap-4 p-4">
+          <p className="text-sm text-amber-900 dark:text-amber-200">
+            Connect your MetaMask wallet and sign in before submitting your delegation.
+          </p>
+          <Link href="/connect">
+            <Button variant="secondary" className="text-xs">Connect &amp; Sign In</Button>
+          </Link>
+        </Card>
+      )}
       
       <div className="flex justify-center mb-8">
         <Stepper steps={steps} current={step} />
@@ -190,18 +218,18 @@ export default function NewDelegationWizard() {
                 <p className="font-bold">{scopeName || "..."}</p>
               </div>
               <div className="space-y-2 text-sm border-t border-borderc pt-4">
-                <div className="flex justify-between">
-                  <span className="text-muted">Max Uses:</span>
-                  <span>{maxUses === 0 ? "Unlimited" : maxUses}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted whitespace-nowrap">Max Uses:</span>
+                  <span className="font-medium whitespace-nowrap">{maxUses === 0 ? "Unlimited" : maxUses}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-muted">Valid Days:</span>
-                  <span>{validDays}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted whitespace-nowrap">Valid Days:</span>
+                  <span className="font-medium whitespace-nowrap">{validDays}</span>
                 </div>
                 {allowlist && (
-                  <div className="flex justify-between">
-                    <span className="text-muted">Items:</span>
-                    <span>{allowlist.split(",").length} allowed</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted whitespace-nowrap">Items:</span>
+                    <span className="font-medium whitespace-nowrap">{allowlist.split(",").length} allowed</span>
                   </div>
                 )}
               </div>
